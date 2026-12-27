@@ -1,6 +1,9 @@
 node_modules/
 .env
+.env.*
+!.env.example
 data/sessions/
 data/profile.json.tmp
+*.log
 npm-debug.log*
 .DS_Store
