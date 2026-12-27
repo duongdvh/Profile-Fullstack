@@ -517,15 +517,14 @@
 
   async function initialize() {
     document.documentElement.classList.add("js-ready");
-    renderProfile(PROFILE_DATA);
+    const profileData = await loadProfileData();
+    renderProfile(profileData);
     setupNavigation();
     setupScrollEffects();
     setupRevealAndSectionNav();
-    setupIdentityRotation(PROFILE_DATA);
-    startQuoteRotation(PROFILE_DATA);
-    setupPhotoCarousel(PROFILE_DATA.photos).catch(error => console.error("Could not start photo carousel.", error));
-    const profileData = await loadProfileData();
-    if (profileData !== PROFILE_DATA) renderProfile(profileData);
+    setupIdentityRotation(profileData);
+    startQuoteRotation(profileData);
+    setupPhotoCarousel(profileData.photos).catch(error => console.error("Could not start photo carousel.", error));
   }
 
   initialize();
