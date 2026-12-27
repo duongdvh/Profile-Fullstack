@@ -2,106 +2,236 @@
 
 **Tiếng Việt** | [English](#english)
 
-Phiên bản fullstack độc lập của trang giới thiệu **Đào Văn Hải Dương · HACKATO**. Giao diện tiếp tục dùng hiệu ứng của profile hiện có, đọc dữ liệu từ API và có trang quản trị đăng nhập để chỉnh nội dung.
+Ứng dụng profile fullstack của **Đào Văn Hải Dương · HACKATO**. Repo Profile tĩnh hiện tại vẫn hoạt động độc lập; repo này thêm backend Node.js/Express và trang quản trị để cập nhật nội dung.
 
-## Hai phiên bản song song
+> **Quan trọng:** dữ liệu trong `data/profile.json` được trả công khai qua API `GET /api/profile`. Chỉ đặt thông tin bạn đồng ý công khai vào đó. Mật khẩu, token, khóa API và thông tin đăng nhập phải nằm trong `.env` ở máy chạy app hoặc mục Environment Variables/Secrets của host.
 
-- [Profile](https://github.com/duongdvh/Profile) tiếp tục là website tĩnh GitHub Pages.
-- Repo này là phiên bản fullstack riêng; thay đổi ở đây không ghi đè repo Profile.
-- GitHub Pages chỉ phục vụ tệp tĩnh, vì vậy backend Express phải chạy trên host hỗ trợ Node.js.
+## 1. Bạn cần gì?
 
-## Tính năng
+- Node.js phiên bản 20 trở lên (npm được cài kèm Node.js).
+- Git để clone repo (hoặc tải ZIP từ GitHub).
+- Trình soạn thảo văn bản như VS Code hoặc Notepad.
+- Một mật khẩu quản trị riêng và một chuỗi bí mật ngẫu nhiên cho session.
+- Khi đưa lên mạng: dịch vụ host chạy Node.js, HTTPS, và ổ đĩa bền vững (persistent disk).
 
-- Profile responsive, carousel ảnh, câu AI luân phiên, điều hướng và hỗ trợ giảm chuyển động.
-- API `GET /api/profile`, `GET /api/health`.
-- Trang `/admin.html`: đăng nhập, sửa thông tin, dự án, kế hoạch hợp tác và liên hệ.
-- Dự án đang phát triển và ý tưởng tìm cộng sự được trình bày thành hai danh sách riêng.
-- Express, Helmet, session cookie, CSRF, giới hạn đăng nhập, kiểm tra URL và ghi dữ liệu nguyên tử.
+## 2. Cài và chạy lần đầu trên Windows
 
-## Cài đặt trên máy
+Mở PowerShell trong thư mục bạn muốn chứa dự án:
 
-Cần Node.js 20 trở lên.
-
-```bash
+```powershell
 git clone https://github.com/duongdvh/Profile-Fullstack.git
 cd Profile-Fullstack
+node --version
+npm --version
 npm install
+Copy-Item .env.example .env
+notepad .env
 ```
 
-Sao chép `.env.example` thành `.env`, sau đó đặt giá trị riêng:
+Nếu lệnh `node --version` báo không tìm thấy Node, hãy cài Node.js LTS 20 trở lên từ trang chính thức của Node.js, đóng/mở lại PowerShell rồi chạy lại.
+
+Mở `.env` bằng Notepad và thay các giá trị mẫu. Tạo session secret ngẫu nhiên bằng lệnh này (chạy sau khi đã cài Node):
+
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
+```
+
+Dán kết quả vào `SESSION_SECRET`. Tự đặt mật khẩu dài, riêng biệt cho `ADMIN_PASSWORD`:
 
 ```env
 PORT=3000
 NODE_ENV=development
 PUBLIC_ORIGIN=http://localhost:3000
 ADMIN_USERNAME=admin
-ADMIN_PASSWORD=mat-khau-dai-va-rieng
-SESSION_SECRET=chuoi-ngau-nhien-it-nhat-32-ky-tu
+ADMIN_PASSWORD=thay-bang-mat-khau-dai-rieng
+SESSION_SECRET=dan-chuoi-ngau-nhien-vua-tao-vao-day
 ```
 
-Không commit `.env`. Chạy `npm run dev`; mở `http://localhost:3000` và `http://localhost:3000/admin.html`. Production start command là `npm start`.
+Lưu `.env`, quay lại PowerShell và khởi chạy:
 
-## Chỉnh sửa nội dung
+```powershell
+npm run dev
+```
 
-Đăng nhập tại trang admin. Sửa hồ sơ, thêm/xóa dự án và kế hoạch, cập nhật liên hệ rồi bấm **Lưu thay đổi**. Backend kiểm tra dữ liệu và ghi vào `data/profile.json`; trang công khai lấy dữ liệu từ API khi được tải lại.
+Mở [http://localhost:3000](http://localhost:3000) để xem trang profile. Mở [http://localhost:3000/admin.html](http://localhost:3000/admin.html) để đăng nhập quản trị. Khi hoàn tất, nhấn `Ctrl+C` trong PowerShell để dừng server. Lệnh chạy production là `npm start`.
 
-Ảnh mặc định lấy từ thư mục ảnh của repo Profile tĩnh. Có thể thay `photos.directory` và `photos.files` trong dữ liệu để chuyển sang host khác.
+## 3. Thông tin nào nằm ở file nào?
 
-## Triển khai
+| File / nơi lưu | Nội dung | Có thể đưa lên GitHub? |
+| --- | --- | --- |
+| `data/profile.json` | Tên, giới thiệu, ảnh, dự án, kế hoạch, liên kết liên hệ hiển thị công khai | **Có**, nhưng chỉ khi mọi nội dung trong file được phép công khai |
+| `.env.example` | Tên biến và giá trị mẫu không dùng được để đăng nhập | **Có** |
+| `.env` | Mật khẩu admin, session secret, cấu hình máy cá nhân | **Không bao giờ** |
+| Environment Variables / Secrets của dịch vụ host | Mật khẩu, session secret và cấu hình production | Chỉ lưu trong dashboard riêng tư của host, **không** commit |
+| `data/sessions/` | Phiên đăng nhập quản trị | **Không**; đã được Git bỏ qua |
+| `node_modules/` | Thư viện cài từ npm | **Không**; được tạo bằng `npm install` |
+| `public/` | HTML/CSS/JS gửi tới trình duyệt | **Có**; mọi người có thể xem mã frontend |
+| `server.js` | API và quy tắc xử lý phía máy chủ | **Có**; không viết secret trực tiếp trong mã |
 
-Dùng dịch vụ Node.js (VPS, Render, Railway, Fly.io hoặc tương đương), Node 20+, lệnh cài `npm install`, start command `npm start`. Đặt `NODE_ENV=production`, `PUBLIC_ORIGIN` chính xác với origin HTTPS, `ADMIN_USERNAME`, `ADMIN_PASSWORD` và `SESSION_SECRET` ổn định. GitHub Pages không chạy Express.
+### Quy tắc dễ nhớ
 
-Host cần **persistent disk** lưu `data/profile.json` và `data/sessions`. Bản hiện tại dùng file và session store trên đĩa, phù hợp một instance. Nếu filesystem tạm thời, nhiều instance hoặc cần nhiều biên tập viên, hãy chuyển sang database và session store dùng chung trước khi triển khai mở rộng. Ảnh vẫn tải từ GitHub Pages của repo tĩnh.
+1. **Mọi thứ trong `data/profile.json` là nội dung công khai.** API công khai trả nguyên dữ liệu file này. Không thêm mật khẩu, mã xác thực, địa chỉ riêng, ghi chú nội bộ, thông tin khách hàng chưa được phép chia sẻ hoặc dữ liệu cá nhân nhạy cảm.
+2. **`.env` là file bí mật tại máy chạy ứng dụng.** Không đổi tên thành `.env.example` để đưa lên GitHub; không chụp/chia sẻ màn hình có mật khẩu.
+3. **Frontend không giữ bí mật được.** Bất cứ gì trong `public/*.js`, HTML, CSS hoặc request của trình duyệt đều có thể được người xem đọc. Không đặt API key ở frontend.
+4. **Host online:** nhập secret vào phần Environment Variables/Secrets của host. Không chép secret vào README, GitHub Issues, commit message, ảnh chụp hay file cấu hình được commit.
+5. **Đăng nhập admin không phải mã hóa nội dung profile.** Dữ liệu profile vốn được cung cấp công khai; đăng nhập chỉ bảo vệ thao tác sửa.
+6. **Link liên hệ cũng là dữ liệu công khai.** Nếu link Zalo có số điện thoại trong URL, người xem có thể đọc URL trong trình duyệt hoặc API dù giao diện chỉ hiện nhãn “Kết nối qua Zalo”. Muốn không lộ số, hãy dùng liên kết chia sẻ/tên tài khoản Zalo không chứa số, nếu tài khoản có cung cấp.
 
-## API
+## 4. Cách sửa nội dung
+
+### Cách khuyên dùng: trang quản trị
+
+1. Chạy server như hướng dẫn phía trên.
+2. Mở `/admin.html` và nhập `ADMIN_USERNAME`, `ADMIN_PASSWORD` đã đặt trong `.env`.
+3. Chỉnh thông tin cá nhân, dự án đang phát triển, kế hoạch tìm cộng sự hoặc liên hệ.
+4. Nhấn **Lưu thay đổi**. API kiểm tra dữ liệu rồi ghi vào `data/profile.json`.
+5. Tải lại trang profile công khai để xem nội dung mới.
+
+“Mục dự án đang phát triển” dành cho sản phẩm đã có mã nguồn hoặc đang được xây. “Kế hoạch và lời mời cộng tác” dành cho ý tưởng, kế hoạch hoặc phần việc mới bắt đầu. Hai nhóm được lưu riêng trong `projects` và `upcomingPlans`.
+
+### Sửa JSON thủ công
+
+Có thể mở `data/profile.json` và sửa JSON, nhưng cần giữ đúng dấu ngoặc kép, dấu phẩy và cấu trúc. Tạo bản sao dự phòng trước khi sửa. Nếu JSON sai, endpoint profile có thể lỗi. Khi dùng admin, app kiểm tra dữ liệu cơ bản và ghi file theo cách hạn chế file bị ghi dở.
+
+## 5. Đưa lên host Node.js
+
+GitHub Pages **không chạy backend Express**. Giữ GitHub Pages cho repo Profile tĩnh; triển khai repo này trên VPS hoặc dịch vụ hỗ trợ Node.js.
+
+1. Tạo một web service từ repo `duongdvh/Profile-Fullstack`.
+2. Chọn Node.js 20 trở lên.
+3. Build/install command: `npm install`. Start command: `npm start`.
+4. Bật HTTPS và đặt biến môi trường trong dashboard của dịch vụ:
+
+| Biến | Giá trị production |
+| --- | --- |
+| `NODE_ENV` | `production` |
+| `PORT` | Dùng port do host cung cấp; app mặc định 3000 nếu không có |
+| `PUBLIC_ORIGIN` | Origin HTTPS chính xác, ví dụ `https://profile.example.com` (không thêm dấu `/` cuối) |
+| `ADMIN_USERNAME` | Tên đăng nhập quản trị do bạn chọn |
+| `ADMIN_PASSWORD` | Mật khẩu dài, riêng biệt |
+| `SESSION_SECRET` | Chuỗi ngẫu nhiên, ổn định, ít nhất 32 ký tự |
+
+5. Gắn persistent disk cho thư mục `data`, nơi chứa `profile.json` và `sessions/`. Xác nhận host mount disk đúng đường dẫn trước khi dùng trang admin.
+
+### Lưu ý khi triển khai
+
+- Không dùng giá trị mẫu trong `.env.example` ở môi trường công khai.
+- Production cần `SESSION_SECRET`; server sẽ không khởi động nếu biến này bị thiếu.
+- Giữ `SESSION_SECRET` ổn định khi restart để session không bị mất bất ngờ. Nếu đổi secret, các phiên đăng nhập hiện tại sẽ hết hạn.
+- Hệ thống lưu file và session trên đĩa, phù hợp **một instance có persistent disk**. Filesystem tạm thời có thể xóa dữ liệu sau mỗi lần deploy/restart.
+- Nếu chạy nhiều instance, dùng database và session store dùng chung trước khi mở rộng.
+- API `GET /api/profile` là public. Chỉ admin endpoints mới yêu cầu đăng nhập và CSRF token.
+- Ảnh mặc định được tải từ GitHub Pages của repo Profile tĩnh. Đổi `photos.directory` và `photos.files` trong dữ liệu nếu chuyển ảnh đi nơi khác.
+
+## 6. Nếu lỡ lộ thông tin bí mật
+
+1. **Thu hồi hoặc đổi ngay** mật khẩu, API key hay token bị lộ tại dịch vụ đã cấp nó. Xóa dòng khỏi file thôi là chưa đủ.
+2. Nếu `.env` đã commit, đổi secrets trước; sau đó bỏ file khỏi Git và kiểm tra `git status`. Git có thể giữ nội dung cũ trong lịch sử commit, nên secret cũ phải được xem là đã lộ.
+3. Đừng gửi secret mới vào chat, issue, README hoặc ảnh chụp. Đặt nó cục bộ trong `.env` hoặc trực tiếp trong mục Secrets của host.
+4. Nếu chỉ lộ `SESSION_SECRET`, tạo giá trị mới bằng lệnh Node phía trên, cập nhật trên host và đăng nhập lại. Mọi session cũ sẽ mất hiệu lực.
+
+## 7. API và cấu trúc
 
 | Method | Path | Quyền | Mục đích |
 | --- | --- | --- | --- |
-| GET | `/api/health` | Công khai | Health check |
-| GET | `/api/profile` | Công khai | Đọc profile |
-| GET | `/api/admin/session` | Session | Kiểm tra đăng nhập |
+| GET | `/api/health` | Công khai | Kiểm tra server |
+| GET | `/api/profile` | Công khai | Đọc dữ liệu profile |
+| GET | `/api/admin/session` | Session | Kiểm tra trạng thái đăng nhập |
 | POST | `/api/admin/login` | Giới hạn tần suất | Đăng nhập |
-| GET | `/api/admin/profile` | Đăng nhập | Đọc dữ liệu biên tập |
-| PUT | `/api/admin/profile` | Đăng nhập + CSRF | Lưu profile |
+| GET | `/api/admin/profile` | Đăng nhập | Đọc dữ liệu để sửa |
+| PUT | `/api/admin/profile` | Đăng nhập + CSRF | Lưu cập nhật |
 | POST | `/api/admin/logout` | Đăng nhập + CSRF | Đăng xuất |
 
-## Cấu trúc
-
 ```text
-data/profile.json
-public/index.html
-public/style.css
-public/app.js
-public/admin.html
-public/admin.css
-public/admin.js
-server.js
-package.json
-.env.example
+.
+├── data/profile.json       # Nội dung profile công khai ban đầu
+├── public/
+│   ├── index.html          # Trang profile
+│   ├── style.css           # Giao diện và chuyển động
+│   ├── app.js              # Hiển thị profile, gọi API
+│   ├── admin.html          # Trang quản trị
+│   ├── admin.css
+│   └── admin.js
+├── server.js               # API, session, kiểm tra dữ liệu
+├── package.json
+├── .env.example            # Mẫu an toàn, không chứa secret thật
+├── .gitignore
+├── Dockerfile
+└── LICENSE                 # MIT
 ```
+
+## Giấy phép
+
+Dự án được phát hành theo [MIT License](./LICENSE). Bạn được dùng, sửa, phân phối và cấp phép lại phần mềm, với điều kiện giữ thông báo bản quyền và nội dung giấy phép. Phần mềm được cung cấp “nguyên trạng”; xem toàn văn giấy phép trong file `LICENSE`.
+
+---
 
 ## English
 
-A separate fullstack edition of **Hai Duong · HACKATO**'s animated profile. The original [Profile](https://github.com/duongdvh/Profile) GitHub Pages repository stays independent and unchanged. The public page reads profile data from Express; `/admin.html` provides a signed-in editor for identity, in-progress projects, open collaboration plans, and contact links.
+A fullstack profile platform for **Hai Duong · HACKATO**. The original static Profile repository remains independent. This repository adds an Express API and a private editor.
 
-### Requirements and local setup
+> **Important:** `data/profile.json` is returned by the public `GET /api/profile` endpoint. Put only information you are comfortable publishing there. Passwords, tokens, API keys, and login credentials belong in the local `.env` file or the hosting provider's private Environment Variables/Secrets settings.
 
-Install Node.js 20 or newer:
+### Requirements and first local run
 
-```bash
+You need Node.js 20+, npm, Git (or download the repository ZIP), and a text editor. On Windows PowerShell:
+
+```powershell
 git clone https://github.com/duongdvh/Profile-Fullstack.git
 cd Profile-Fullstack
+node --version
+npm --version
 npm install
+Copy-Item .env.example .env
+notepad .env
 ```
 
-Copy `.env.example` to `.env`. Set a long unique `ADMIN_PASSWORD`, a stable random `SESSION_SECRET` (at least 32 characters), and `PUBLIC_ORIGIN=http://localhost:3000` for local work. Never commit `.env`.
+If Node is not found, install Node.js LTS 20 or newer from the official Node.js website, restart PowerShell, and retry.
 
-Run `npm run dev`, then open `http://localhost:3000` and `http://localhost:3000/admin.html`. Use `npm start` to start the production server.
+Generate a random session secret:
 
-### Editing and deployment
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
+```
 
-The admin editor validates and saves data to `data/profile.json`; the public page reads `GET /api/profile`. Deploy to a Node.js host with Node 20+, HTTPS, and persistent storage. Configure `NODE_ENV=production`, the exact HTTPS `PUBLIC_ORIGIN`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and a stable `SESSION_SECRET`. Keep profile JSON and file sessions on persistent disk. GitHub Pages cannot run the Express backend. File storage is intended for a single instance; use a shared database and session store before horizontal scaling.
+Use the output for `SESSION_SECRET`. Set a long unique password for `ADMIN_PASSWORD`, then save `.env`:
 
-### API and security
+```env
+PORT=3000
+NODE_ENV=development
+PUBLIC_ORIGIN=http://localhost:3000
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=replace-with-a-long-unique-password
+SESSION_SECRET=paste-the-random-value-here
+```
 
-Public endpoints are `GET /api/health` and `GET /api/profile`. Admin endpoints use an HTTP-only SameSite cookie; write requests require a CSRF token. Login is rate limited. Helmet headers, same-origin checks, JSON size limits, URL validation, and atomic profile writes are enabled. Admin access uses one environment-configured account; multi-user roles and password recovery are not included.
+Start with `npm run dev`. Visit `http://localhost:3000` and `http://localhost:3000/admin.html`. Stop the server with Ctrl+C. The production command is `npm start`.
+
+### File and privacy guide
+
+| File/location | Contents | Commit to GitHub? |
+| --- | --- | --- |
+| `data/profile.json` | Public identity, bio, projects, plans, contact links | Yes, only after checking every value is public |
+| `.env.example` | Variable names and unusable example values | Yes |
+| `.env` | Local passwords, session secret, machine settings | Never |
+| Host Environment Variables/Secrets | Production credentials and configuration | Store only in the host's private settings |
+| `data/sessions/` | Admin session records | No; ignored by Git |
+| `node_modules/` | Installed packages | No; generated by npm |
+| `public/` | Browser-delivered HTML, CSS and JavaScript | Yes; assume visitors can inspect it |
+| `server.js` | API and server behavior | Yes; never hardcode secrets |
+
+Everything in `data/profile.json` is public because the API returns the file. Frontend code cannot keep secrets. Admin authentication protects editing operations, not the public profile data. Contact URLs are also public: a Zalo URL containing a phone number may reveal it to a visitor inspecting the link/API, even when the page only displays a friendly label. Use a non-phone share link if one is available and you need the number hidden.
+
+### Edit profile and deploy
+
+Use `/admin.html` to edit the identity, projects in progress, collaboration plans, and contacts, then choose **Save changes**. Data is validated and written to `data/profile.json`. Projects in progress are separate from early ideas and collaboration plans.
+
+GitHub Pages cannot run Express. Deploy this repository to a Node.js host with Node 20+, HTTPS, and a persistent disk. Set `NODE_ENV=production`, the exact HTTPS `PUBLIC_ORIGIN` without a trailing slash, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and a stable random `SESSION_SECRET` (at least 32 characters). Set the host-provided `PORT` if required. Store `data/profile.json` and `data/sessions/` on persistent storage. File-backed profile and sessions are designed for a single instance; use a shared database/session store before scaling horizontally.
+
+### If a secret is exposed
+
+Immediately revoke or rotate the exposed password, token, or API key at its issuer. Removing it from a file does not remove it from Git history. If `.env` was committed, rotate its values first, remove it from Git, and treat the old values as compromised. Never paste replacement secrets into issues, chat, documentation, or screenshots. Rotating `SESSION_SECRET` signs out existing sessions.
+
+### API and license
+
+Public endpoints: `GET /api/health` and `GET /api/profile`. Admin updates require a session and CSRF token; login attempts are rate limited. The software is available under the [MIT License](./LICENSE). Keep the copyright and license notice in copies or substantial portions.
