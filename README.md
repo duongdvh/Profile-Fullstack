@@ -166,6 +166,26 @@ Dự án được phát hành theo [MIT License](./LICENSE). Bạn được dùn
 
 ---
 
+
+## Quy tắc đặt tên và commit
+
+Những điểm bên dưới ghi nhận cấu trúc hiện có và đề xuất cách thống nhất cho thay đổi mới; không yêu cầu đổi tên tệp hoặc sửa commit cũ.
+
+### Đặt tên
+
+- Giữ `server.js`, `public/index.html`, `public/admin.html`, `data/profile.json` và các đường dẫn API hiện dùng. Biến/hàm JavaScript mới ưu tiên `camelCase`, `id`/class CSS dùng `kebab-case`; không đưa `.env`, mật khẩu hoặc dữ liệu phiên lên GitHub.
+- Với tệp/thư mục mới, ưu tiên tên mô tả rõ, chữ thường và gạch ngang khi phù hợp với loại dự án; không áp dụng máy móc cho tên framework, file Python hoặc những tên đã có. Đường dẫn phân biệt chữ hoa/thường; khi đổi tên cần sửa mọi tham chiếu.
+- Nhánh mới có thể đặt theo mục đích như `feat/mo-ta-ngan` hoặc `fix/mo-ta-ngan`; giữ nguyên nhánh mặc định hiện tại.
+
+### Commit
+
+Lịch sử gần đây chủ yếu dùng thông điệp mô tả trực tiếp bằng tiếng Anh. Với commit mới, dùng câu ngắn bắt đầu bằng động từ, ví dụ `Add image preview`, `Fix mobile layout`, `Update setup guide`. Một số commit cũ có thể khác; không viết lại lịch sử.
+
+- Chỉ đưa một nhóm thay đổi liên quan vào mỗi commit; kiểm tra `git status`, `git diff`, phần đã chọn bằng `git diff --cached` và chạy kiểm tra phù hợp trước khi commit.
+- Không commit mật khẩu, token, `.env` thật, dữ liệu riêng tư hoặc file sinh không cần thiết. Khi dùng mã/tài nguyên bên ngoài, kiểm tra giấy phép, giữ thông báo bản quyền và ghi nguồn theo yêu cầu.
+- Nếu có đồng tác giả thật sự, chỉ thêm `Co-authored-by: Tên <email>` khi thông tin chính xác và được đồng ý; không sửa tác giả hay viết lại lịch sử đã chia sẻ.
+- Trên GitHub dùng **Commit changes…**; trên máy có thể chọn tệp bằng `git add <đường-dẫn>`, xem `git diff --cached`, rồi dùng `git commit -m "Mô tả thay đổi"`. Đẩy lên nhánh đã chọn và tạo pull request khi cần xem lại.
+
 ## English
 
 A fullstack profile platform for **Hai Duong · HACKATO**. The original static Profile repository remains independent. This repository adds an Express API and a private editor.
@@ -235,3 +255,23 @@ Immediately revoke or rotate the exposed password, token, or API key at its issu
 ### API and license
 
 Public endpoints: `GET /api/health` and `GET /api/profile`. Admin updates require a session and CSRF token; login attempts are rate limited. The software is available under the [MIT License](./LICENSE). Keep the copyright and license notice in copies or substantial portions.
+
+
+## Naming and commit conventions
+
+These notes describe the current structure and suggest a consistent approach for new changes; existing file names and history are not automatically renamed or rewritten.
+
+### Naming
+
+- Keep existing `server.js`, `public/index.html`, `public/admin.html`, `data/profile.json`, and API paths. Prefer JavaScript `camelCase` and kebab-case HTML IDs/CSS classes. Never commit `.env`, passwords, or session data.
+- Prefer descriptive names for new files and folders; use lowercase kebab-case where appropriate, without overriding framework conventions or existing Python/module names. Paths are case-sensitive; update references if a rename is necessary.
+- New branch names may describe their purpose, e.g. `feat/short-description` or `fix/short-description`; keep the existing default branch.
+
+### Commits
+
+Recent history mainly uses direct English descriptions. Use a concise imperative subject for new commits, e.g. `Add image preview`, `Fix mobile layout`, `Update setup guide`; do not rewrite existing history.
+
+- Keep each commit focused; inspect `git status`, `git diff`, and `git diff --cached`, then run the checks relevant to the change.
+- Never commit secrets, real `.env` files, private data, or unnecessary generated files. Check third-party licenses and retain required notices and attribution.
+- Add a `Co-authored-by: Name <email>` trailer only for a real consenting co-author; do not rewrite shared history. On GitHub use **Commit changes…**, or stage specific files and use `git commit -m "Describe the change"`.
+
