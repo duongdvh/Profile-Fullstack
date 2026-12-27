@@ -1,0 +1,97 @@
+{
+  "person": {
+    "firstName": "Đào Văn",
+    "displayName": "Hải Dương",
+    "aliases": [
+      "HAI DUONG",
+      "HACKATO"
+    ],
+    "aliasHandle": "@hackato",
+    "role": "FREELANCER · AI × WEB",
+    "eyebrow": "Freelancer · Từ ý tưởng đến giá trị · AI đồng hành",
+    "heroSummary": "Bạn có ý tưởng? Mình cùng AI tìm cách biến nó thành giá trị thực tế — từ video, website và nội dung số đến giải pháp cho những vấn đề cụ thể.",
+    "heroChips": [
+      "Freelancer · AI × Web",
+      "Tạo video & nội dung bằng AI",
+      "Website · Giải quyết vấn đề",
+      "HACKATO · @hackato"
+    ],
+    "about": "Mình là sinh viên IT tại UTH. Trong công việc freelance, mình ứng dụng AI để tạo video, nội dung, website, hướng dẫn kỹ năng AI và tìm giải pháp cho những vấn đề thực tế.",
+    "aboutSubtitle": "Một sinh viên IT thích khám phá cách công nghệ có thể giúp mọi người làm được nhiều điều hơn.",
+    "imageAlt": "Ảnh chân dung Hải Dương",
+    "footerLine": "HACKATO · Freelancer AI × Web"
+  },
+  "photos": {
+    "directory": "https://duongdvh.github.io/Profile/images/",
+    "prefix": "picture",
+    "extension": "jpg",
+    "files": [
+      "picture.jpg",
+      "picture1.jpg",
+      "picture3.jpg"
+    ],
+    "maxNumber": 50,
+    "batchSize": 6,
+    "missingLimit": 6,
+    "intervalMs": 5200
+  },
+  "projects": [
+    {
+      "id": "skillloop",
+      "name": "SkillLoop",
+      "status": "Đang phát triển",
+      "goal": "Giúp mọi người học kỹ năng bằng mục tiêu nhỏ, lộ trình thực hành, AI Coach và cộng đồng; hướng tới lưu tiến độ khi cấu hình Supabase.",
+      "repoUrl": "https://github.com/duongdvh/SkillLoop"
+    },
+    {
+      "id": "gon",
+      "name": "Gọn",
+      "status": "Đang mở rộng",
+      "goal": "Gom tiện ích số và công cụ Idea → AI vào một website dễ dùng, ưu tiên riêng tư và xử lý tệp ngay trên thiết bị.",
+      "websiteUrl": "https://duongdvh.github.io/Gon/",
+      "repoUrl": "https://github.com/duongdvh/Gon"
+    }
+  ],
+  "upcomingPlans": [
+    {
+      "id": "ai-video-content",
+      "name": "Video & nội dung cùng AI",
+      "status": "Ý tưởng mở · tìm cộng sự",
+      "goal": "Cùng người sáng tạo hoặc đội nhóm thử quy trình biến ý tưởng thành video và nội dung số. Mình muốn kết nối với người có ý tưởng, câu chuyện hoặc tệp khán giả cần phục vụ."
+    },
+    {
+      "id": "ai-work-tools",
+      "name": "Tiện ích AI cho công việc",
+      "status": "Ý tưởng mở · tìm cộng sự",
+      "goal": "Chọn một việc lặp lại trong học tập hoặc công việc, rồi cùng thử cách dùng AI và web để đơn giản hóa. Mình muốn nghe vấn đề thực tế từ người dùng tiềm năng."
+    },
+    {
+      "id": "ai-learning",
+      "name": "Chia sẻ kỹ năng AI thực hành",
+      "status": "Kế hoạch · mở kết nối",
+      "goal": "Phát triển nội dung hướng dẫn dễ áp dụng cho người mới. Mình sẵn sàng kết nối với người muốn cùng xây dựng chủ đề hoặc tổ chức buổi chia sẻ."
+    }
+  ],
+  "contacts": [
+    {
+      "type": "link",
+      "label": "Telegram · @hackatoo",
+      "href": "https://t.me/hackatoo"
+    },
+    {
+      "type": "alias",
+      "label": "Biệt danh",
+      "value": "HACKATO · @hackato"
+    },
+    {
+      "type": "link",
+      "label": "duongdvh.py@gmail.com",
+      "href": "mailto:duongdvh.py@gmail.com"
+    },
+    {
+      "type": "link",
+      "label": "Kết nối qua Zalo ↗",
+      "href": "https://zalo.me/0399839304"
+    }
+  ]
+}
