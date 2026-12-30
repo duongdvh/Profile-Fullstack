@@ -15,11 +15,13 @@
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preload" as="image" href="https://duongdvh.github.io/Profile/images/picture.jpg">
   <title>Đào Văn Hải Dương · AI × Web</title>
-  <link rel="stylesheet" href="./style.css?v=3">
+  <link rel="stylesheet" href="./style.css?v=4">
   <script src="./app.js?v=3" defer></script>
+  <script src="./effects.js?v=1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#content">Bỏ qua đến nội dung chính</a>
+  <div class="reading-progress" aria-hidden="true"><span id="reading-progress-fill"></span></div>
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="#top" aria-label="Về đầu trang"><span class="identity-rotator" data-identity-rotation="HAI DUONG|HACKATO">HAI DUONG</span><b>.</b></a>
@@ -31,6 +33,7 @@
         <a href="#roadmap">Kế hoạch</a>
         <a href="#contact">Kết nối</a>
       </nav>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Bật giao diện tối" title="Đổi chế độ sáng/tối"><span class="theme-toggle-icon" aria-hidden="true">◐</span><span class="theme-toggle-label">Giao diện</span></button>
       <a class="header-admin" href="./admin.html">Quản trị</a>
     </div>
   </header>
@@ -38,6 +41,7 @@
   <main class="wrap" id="top">
     <section class="hero" id="content" aria-labelledby="page-title">
       <div class="hero-copy">
+        <div class="hero-mini-label"><span class="hero-mini-dot" aria-hidden="true"></span> CREATIVE ENGINEER <span class="hero-mini-divider" aria-hidden="true"></span> AI × WEB × IDEAS</div>
         <div class="eyebrow"><i class="pulse-dot"></i> <span id="hero-eyebrow">Freelancer · Từ ý tưởng đến giá trị · AI đồng hành</span></div>
         <h1 id="page-title"><span id="hero-name-first">Đào Văn</span><br><span class="gradient-text" id="hero-name-last">Hải Dương.</span></h1>
         <div class="identity-banner" id="identity-banner" aria-label="Hải Dương, HACKATO, biệt danh @hackato"><span class="identity-rotator identity-hero" data-identity-rotation="HAI DUONG|HACKATO">HAI DUONG</span><span class="identity-handle" id="identity-handle">@hackato</span></div>
@@ -55,6 +59,7 @@
       </div>
 
       <div class="portrait-area">
+        <span class="portrait-badge" aria-hidden="true"><span class="portrait-badge-star">✳</span> BUILD • EXPLORE • CREATE</span>
         <button class="portrait-card" type="button" aria-label="Chuyển sang ảnh chân dung tiếp theo">
           <img id="portrait" src="https://duongdvh.github.io/Profile/images/picture.jpg" alt="Ảnh chân dung Hải Dương" width="560" height="700" loading="eager" decoding="async" fetchpriority="high">
         </button>
@@ -75,6 +80,14 @@
         <div><div class="section-kicker">Dự án</div><h2>Dự án đã và đang phát triển</h2></div>
         <p>Sản phẩm đã có mã nguồn hoặc đang được xây dựng. Trạng thái cho biết mỗi dự án đang ở giai đoạn nào.</p>
       </div>
+      <div class="project-filters" role="group" aria-label="Lọc dự án nổi bật">
+        <button class="filter-button is-selected" type="button" data-project-filter="all" aria-pressed="true">Tất cả</button>
+        <button class="filter-button" type="button" data-project-filter="web" aria-pressed="false">Web & App</button>
+        <button class="filter-button" type="button" data-project-filter="ai" aria-pressed="false">AI</button>
+        <button class="filter-button" type="button" data-project-filter="windows" aria-pressed="false">Windows</button>
+        <button class="filter-button" type="button" data-project-filter="tools" aria-pressed="false">Công cụ</button>
+      </div>
+      <p id="project-filter-status" class="project-filter-status" role="status" aria-live="polite"></p>
       <div class="project-table-wrap">
         <table class="project-table">
           <thead><tr><th scope="col">Tên dự án</th><th scope="col">Mục tiêu hướng đến</th></tr></thead>
@@ -224,6 +237,7 @@
     </section>
   </main>
 
+  <a class="back-to-top" id="back-to-top" href="#top" aria-label="Trở về đầu trang" title="Trở về đầu trang">↑</a>
   <footer class="wrap site-footer"><span id="footer-copy">© 2026 Đào Văn Hải Dương · HACKATO · Freelancer AI × Web</span><div class="footer-links"><a href="https://github.com/duongdvh/Profile-Fullstack#readme">Tài liệu website</a><a href="#top">Trở về đầu trang ↑</a></div></footer>
   
 </body>
