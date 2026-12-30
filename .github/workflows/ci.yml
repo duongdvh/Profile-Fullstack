@@ -1,0 +1,38 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - name: Syntax checks
+        run: node --check server.js && node --check public/app.js && node --check public/admin.js
+      - name: Browser setup
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Browser smoke test
+        env:
+          ADMIN_USERNAME: ci-admin
+          ADMIN_PASSWORD: ci-test-only-password
+          SESSION_SECRET: ci-test-only-session-secret-not-for-production
+          NODE_ENV: test
+          PUBLIC_ORIGIN: http://127.0.0.1:3000
+        run: |
+          export DATA_DIR="$(mktemp -d)"
+          node server.js &
+          pid=$!
+          trap 'kill "$pid" || true; rm -rf "$DATA_DIR"' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:3000/api/health && break; sleep 1; done
+          node scripts/browser-check.mjs
