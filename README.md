@@ -47,9 +47,10 @@ node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
 Dán kết quả vào `SESSION_SECRET`. Tự đặt mật khẩu dài, riêng biệt cho `ADMIN_PASSWORD`:
 
 ```env
+HOST=0.0.0.0
 PORT=3000
 NODE_ENV=development
-PUBLIC_ORIGIN=http://localhost:3000
+PUBLIC_ORIGIN=
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD=thay-bang-mat-khau-dai-rieng
 SESSION_SECRET=dan-chuoi-ngau-nhien-vua-tao-vao-day
@@ -66,16 +67,33 @@ Mở [http://localhost:3000](http://localhost:3000) để xem trang profile. M�
 ## Chạy qua mạng LAN (Windows, điện thoại và máy tính cùng Wi-Fi)
 
 1. Cài Node.js 20+, chạy `npm install` và sao chép `.env.example` thành `.env`. Đặt mật khẩu quản trị riêng và `SESSION_SECRET` ngẫu nhiên (không đưa lên GitHub).
-2. Trong `.env` đặt `NODE_ENV=development`, `HOST=0.0.0.0`, `PORT=3000`. Để `PUBLIC_ORIGIN=` trống; biến này chỉ bắt buộc cho production HTTPS.
-3. Chạy `npm start`. Trên máy chủ Windows, mở PowerShell và chạy `ipconfig` để lấy **IPv4 Address** của Wi-Fi/Ethernet, ví dụ `192.168.1.25`.
+2. Trong `.env` đặt `NODE_ENV=development`, `HOST=0.0.0.0`, `PORT=3000`. Nếu `.env` cũ không có `HOST`, server giờ cũng mặc định dùng `0.0.0.0`; `HOST=127.0.0.1` chỉ dành cho truy cập trên máy chạy server. Để `PUBLIC_ORIGIN=` trống; biến này chỉ bắt buộc cho production HTTPS.
+3. Chạy `npm start`. Server sẽ in các dòng `Local: http://localhost:3000` và `LAN: http://192.168.x.x:3000` (nếu phát hiện được mạng riêng). Bạn cũng có thể chạy `ipconfig` để lấy **IPv4 Address** của Wi-Fi/Ethernet.
 4. Trên thiết bị cùng mạng, truy cập `http://192.168.1.25:3000` và `http://192.168.1.25:3000/admin.html` (thay IP bằng IP thực tế). Frontend gọi API trên **cùng origin**, vì thế cookie, CSRF và việc lưu hồ sơ đều hoạt động từ địa chỉ LAN.
-5. Nếu không kết nối được, cho phép ứng dụng Node.js hoặc cổng TCP 3000 trong **Windows Defender Firewall** cho mạng **Private**; kiểm tra các thiết bị cùng subnet, tắt AP/client isolation trên router nếu có. Không mở port forwarding ra Internet.
+5. Nếu thiết bị khác không truy cập được, dùng các bước kiểm tra và quy tắc firewall bên dưới. Không mở port forwarding ra Internet.
+
+### Sửa lỗi chỉ truy cập được trên máy chủ
+
+- Nếu terminal in `host: 127.0.0.1`, mở `.env` và đặt `HOST=0.0.0.0`, sau đó **dừng server và chạy lại**. Tránh chạy hai server trên cùng cổng.
+- Trên máy chủ mở `http://<IPv4-của-máy>:3000/api/health`, không dùng `localhost` cho bước này. Nếu lỗi ngay trên máy chủ, hãy kiểm tra cổng và `HOST`.
+- Trên PowerShell của máy chủ chạy `Get-NetConnectionProfile` để kiểm tra tên mạng đang dùng. Đối với Wi-Fi cá nhân đáng tin cậy, chọn profile **Private** trong Windows Settings.
+- **Chỉ khi bạn đồng ý cho các thiết bị trên LAN tin cậy truy cập**, mở PowerShell bằng quyền Administrator, tạo quy tắc firewall giới hạn ở mạng Private và subnet cục bộ:
+
+```powershell
+New-NetFirewallRule -DisplayName "Profile Fullstack LAN TCP 3000" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 3000 -Profile Private -RemoteAddress LocalSubnet
+```
+
+- Nếu muốn thu hồi quyền sau này: `Remove-NetFirewallRule -DisplayName "Profile Fullstack LAN TCP 3000"` (PowerShell Administrator).
+- Trên máy khác cùng Wi-Fi mở `http://<IPv4-của-máy-chủ>:3000/api/health`. Nếu không tải được, kiểm tra VPN, mạng Guest, AP/client isolation của Wi-Fi/router và firewall bên thứ ba; **không tắt toàn bộ tường lửa**.
+- Nếu trang mở được nhưng đăng nhập báo `Origin không hợp lệ`, đảm bảo mở `/admin.html` từ chính địa chỉ `http://<IPv4-của-máy-chủ>:3000` và không dùng frontend chạy từ một website/domain khác. API admin yêu cầu cùng origin; trình duyệt khác thiết bị không phải lý do để từ chối. HTTP LAN không mã hóa mật khẩu, vì thế chỉ đăng nhập trên LAN riêng đáng tin cậy.
+
+
 
 **Bảo mật:** `HOST=0.0.0.0` lắng nghe trên mọi interface IPv4, không tự giới hạn trong Wi-Fi. Chỉ sử dụng trên LAN đáng tin cậy và đặt mật khẩu mạnh; HTTP nội bộ **không mã hóa** mật khẩu truyền qua mạng. Nếu dùng mạng không tin cậy hoặc truy cập từ Internet, hãy dùng HTTPS qua reverse proxy/VPN và cấu hình `NODE_ENV=production` với `PUBLIC_ORIGIN` HTTPS cố định. Production vẫn từ chối origin khác như trước.
 
 ### English: LAN setup
 
-Set `HOST=0.0.0.0`, `PORT=3000`, `NODE_ENV=development`, and leave `PUBLIC_ORIGIN` blank in your private `.env`. Start with `npm start`, find your computer's private IPv4 address using `ipconfig`, then visit `http://YOUR-LAN-IP:3000` from another device on the same trusted network. Restrict port 3000 to Private networks in your OS firewall. Local HTTP is not encrypted; use a trusted LAN only, or HTTPS/VPN for remote access.
+Set `HOST=0.0.0.0` (or leave HOST unset to use the new LAN default), `PORT=3000`, `NODE_ENV=development`, and leave `PUBLIC_ORIGIN` blank in your private `.env`. Start with `npm start`, find your computer's private IPv4 address using `ipconfig`, then visit `http://YOUR-LAN-IP:3000` from another device on the same trusted network. Restrict port 3000 to Private networks in your OS firewall. Local HTTP is not encrypted; use a trusted LAN only, or HTTPS/VPN for remote access.
 
 ### Liên hệ đồng bộ với Profile
 
