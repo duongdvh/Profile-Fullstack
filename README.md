@@ -4,6 +4,12 @@
 
 [![CI](https://github.com/duongdvh/Profile-Fullstack/actions/workflows/ci.yml/badge.svg)](https://github.com/duongdvh/Profile-Fullstack/actions/workflows/ci.yml)
 
+### Dự án nổi bật (cập nhật từ repository công khai)
+
+Mục dự án trên giao diện và API hiện gồm 6 repo đã đối chiếu với GitHub: [SkillLoop](https://github.com/duongdvh/SkillLoop), [Gon](https://github.com/duongdvh/Gon), [gon-kit](https://github.com/duongdvh/gon-kit), [Creator-Auto-Studio](https://github.com/duongdvh/Creator-Auto-Studio), [PC-MASTER](https://github.com/duongdvh/PC-MASTER) và [Profile-Fullstack](https://github.com/duongdvh/Profile-Fullstack). Nhãn trạng thái mô tả loại dự án và các thông tin công khai; không suy diễn rằng tất cả đã phát hành production.
+
+**Kiểm thử 10 thiết bị mô phỏng:** Chromium tạo 10 browser context cô lập với kích thước 320, 360, 375, 390, 412, 430, 600, 768, 1024, 1440px. Các trường hợp kiểm tra truy cập public, API health, trạng thái phiên quản trị, hiển thị đủ dự án và không tràn ngang. Đây là mô phỏng CI, **không phải** kết quả trên 10 thiết bị vật lý hoặc 10 mạng LAN thật. Hạ tầng mạng Windows/router phải kiểm tra thêm trên máy chạy server.
+
 ### Giao diện mới
 
 - Portfolio sáng, responsive: giới thiệu, dự án, kỹ năng, kế hoạch và liên hệ; ưu tiên đọc trên điện thoại.

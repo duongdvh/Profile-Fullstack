@@ -38,4 +38,42 @@ try {
   console.log("Slow-API first render passed");
 } finally {await slow.close();}
 
+
+  // Ten independent simulated devices: isolated sessions, mixed viewports and user agents.
+  // This is browser emulation on CI, not a claim of ten physical phones/computers.
+  const deviceSizes=[320,360,375,390,412,430,600,768,1024,1440];
+  const {networkInterfaces}=await import("node:os");
+  const lanAddress=Object.values(networkInterfaces()).flat().find(item=>
+    item?.family==="IPv4" && !item.internal && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(item.address)
+  )?.address;
+  const lanBase=lanAddress?"http://"+lanAddress+":3000":base;
+  const contexts=[];
+  try {
+    const views=await Promise.all(deviceSizes.map(async (width,index)=>{
+      const context=await browser.newContext({
+        viewport:{width,height:index<6?780:900},
+        userAgent:index<6?"Mozilla/5.0 (Linux; Android 15; Mobile) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
+        isMobile:index<6,hasTouch:index<6,reducedMotion:index%2?"reduce":"no-preference"
+      });
+      contexts.push(context);
+      const page=await context.newPage();
+      const issues=[];
+      page.on("pageerror",error=>issues.push(error.message));
+      await page.route("https://script.google.com/**",route=>route.abort());
+      await page.route("https://script.googleusercontent.com/**",route=>route.abort());
+      await page.goto(lanBase,{waitUntil:"domcontentloaded",timeout:20000});
+      await page.locator("#project-rows tr").first().waitFor({timeout:6000});
+      assert.equal(await page.locator("#project-rows tr").count(),6,"All featured projects at "+width);
+      assert.equal(await page.locator('#project-rows a[href="https://github.com/duongdvh/gon-kit"]').count(),1);
+      assert.equal(await page.locator('#contact-links a[href*="zalo.me"]').count(),0);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,"Horizontal overflow at "+width);
+      assert.equal((await (await page.request.get(lanBase+"/api/health")).json()).status,"ok");
+      const session=await (await page.request.get(lanBase+"/api/admin/session")).json();
+      assert.equal(session.authenticated,false,"Session must be isolated at "+width);
+      assert.deepEqual(issues,[],"JS errors at "+width);
+      await page.close();
+      return width;
+    }));
+    console.log("10 isolated device browser contexts passed over "+lanBase+": "+views.join(", ")+"px");
+  } finally {await Promise.all(contexts.map(context=>context.close()));}
 } finally {await browser.close();}

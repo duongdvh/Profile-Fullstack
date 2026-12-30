@@ -224,7 +224,7 @@ const server = app.listen(port, host, () => {
     for (const interfaces of Object.values(os.networkInterfaces())) {
       for (const address of interfaces || []) {
         if (address.family === "IPv4" && !address.internal &&
-          /^(10\\.|192\\.168\\.|172\\.(1[6-9]|2\\d|3[01])\\.)/.test(address.address))
+          /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(address.address))
           addresses.add(address.address);
       }
     }
