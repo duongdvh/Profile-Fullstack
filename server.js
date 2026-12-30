@@ -186,8 +186,14 @@ app.put("/api/admin/profile", originGuard, jsonOnly, authenticated, csrf, async 
   let result;
   try { result = validate(req.body); } catch (error) { return res.status(400).json({ error: error.message }); }
   const task = mutationQueue.then(async () => {
-    const current = await readProfile();
     const ifMatch = req.get("if-match");
+    let current;
+    try { current = await readProfile(); }
+    catch (error) {
+      // Recovery: an authenticated editor may replace malformed JSON only when no
+      // revision precondition is supplied. Never bypass a stale If-Match token.
+      if (!(error instanceof SyntaxError) || ifMatch) throw error;
+    }
     if (ifMatch && ifMatch !== revisionOf(current)) {
       return res.status(409).json({ error: "Hồ sơ đã được thay đổi ở phiên khác. Hãy tải lại dữ liệu trước khi lưu để tránh ghi đè." });
     }
