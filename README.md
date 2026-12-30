@@ -63,6 +63,20 @@ npm run dev
 
 Mở [http://localhost:3000](http://localhost:3000) để xem trang profile. Mở [http://localhost:3000/admin.html](http://localhost:3000/admin.html) để đăng nhập quản trị. Khi hoàn tất, nhấn `Ctrl+C` trong PowerShell để dừng server. Lệnh chạy production là `npm start`.
 
+## Chạy qua mạng LAN (Windows, điện thoại và máy tính cùng Wi-Fi)
+
+1. Cài Node.js 20+, chạy `npm install` và sao chép `.env.example` thành `.env`. Đặt mật khẩu quản trị riêng và `SESSION_SECRET` ngẫu nhiên (không đưa lên GitHub).
+2. Trong `.env` đặt `NODE_ENV=development`, `HOST=0.0.0.0`, `PORT=3000`. Để `PUBLIC_ORIGIN=` trống; biến này chỉ bắt buộc cho production HTTPS.
+3. Chạy `npm start`. Trên máy chủ Windows, mở PowerShell và chạy `ipconfig` để lấy **IPv4 Address** của Wi-Fi/Ethernet, ví dụ `192.168.1.25`.
+4. Trên thiết bị cùng mạng, truy cập `http://192.168.1.25:3000` và `http://192.168.1.25:3000/admin.html` (thay IP bằng IP thực tế). Frontend gọi API trên **cùng origin**, vì thế cookie, CSRF và việc lưu hồ sơ đều hoạt động từ địa chỉ LAN.
+5. Nếu không kết nối được, cho phép ứng dụng Node.js hoặc cổng TCP 3000 trong **Windows Defender Firewall** cho mạng **Private**; kiểm tra các thiết bị cùng subnet, tắt AP/client isolation trên router nếu có. Không mở port forwarding ra Internet.
+
+**Bảo mật:** `HOST=0.0.0.0` lắng nghe trên mọi interface IPv4, không tự giới hạn trong Wi-Fi. Chỉ sử dụng trên LAN đáng tin cậy và đặt mật khẩu mạnh; HTTP nội bộ **không mã hóa** mật khẩu truyền qua mạng. Nếu dùng mạng không tin cậy hoặc truy cập từ Internet, hãy dùng HTTPS qua reverse proxy/VPN và cấu hình `NODE_ENV=production` với `PUBLIC_ORIGIN` HTTPS cố định. Production vẫn từ chối origin khác như trước.
+
+### English: LAN setup
+
+Set `HOST=0.0.0.0`, `PORT=3000`, `NODE_ENV=development`, and leave `PUBLIC_ORIGIN` blank in your private `.env`. Start with `npm start`, find your computer's private IPv4 address using `ipconfig`, then visit `http://YOUR-LAN-IP:3000` from another device on the same trusted network. Restrict port 3000 to Private networks in your OS firewall. Local HTTP is not encrypted; use a trusted LAN only, or HTTPS/VPN for remote access.
+
 ## 3. Thông tin nào nằm ở file nào?
 
 | File / nơi lưu | Nội dung | Có thể đưa lên GitHub? |

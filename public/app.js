@@ -115,8 +115,7 @@
     contacts: [
       { type: "link", label: "Telegram · @hackatoo", href: "https://t.me/hackatoo" },
       { type: "alias", label: "Biệt danh", value: "HACKATO · @hackato" },
-      { type: "link", label: "duongdvh.py@gmail.com", href: "mailto:duongdvh.py@gmail.com" },
-      { type: "link", label: "Kết nối qua Zalo ↗", href: "https://zalo.me/0399839304" }
+      { type: "link", label: "duongdvh.py@gmail.com", href: "mailto:duongdvh.py@gmail.com" }
     ]
   };
 

@@ -69,3 +69,59 @@ test("API health, authentication, validation, persistence and logout", {timeout:
   assert.equal((await call("/api/admin/logout",{method:"POST",body:{},auth:true,csrf:true})).response.status,200);
   assert.equal((await call("/api/admin/profile",{auth:true})).response.status,401);
 });
+
+
+test("LAN listens on all interfaces and accepts same-origin admin requests from the LAN URL", { timeout: 30000 }, async t => {
+  const dir = await mkdtemp(path.join(tmpdir(), "profile-lan-test-"));
+  const child = spawn(process.execPath, ["server.js"], {
+    env: { ...process.env, NODE_ENV: "test", HOST: "0.0.0.0", PORT: "0", DATA_DIR: dir,
+      // A legacy localhost PUBLIC_ORIGIN must not block a different LAN origin in development.
+      PUBLIC_ORIGIN: "http://localhost:3000",
+      ADMIN_USERNAME: "lan-admin", ADMIN_PASSWORD: "lan-test-password-not-real",
+      SESSION_SECRET: "test-only-lan-session-secret-at-least-32-chars" },
+    stdio: ["ignore", "pipe", "pipe"]
+  });
+  t.after(async () => {
+    if (child.exitCode === null) { const exit = once(child, "exit"); child.kill(); await exit; }
+    await rm(dir, { recursive: true, force: true });
+  });
+  const port = await new Promise((resolve, reject) => {
+    let output = "";
+    child.stdout.on("data", chunk => {
+      output += chunk;
+      const match = output.match(/listening on port (\\d+)/);
+      if (match) resolve(Number(match[1]));
+    });
+    child.stderr.on("data", chunk => process.stderr.write(chunk));
+    child.once("error", reject);
+    child.once("exit", code => reject(new Error("LAN server exited: " + code)));
+  });
+  const interfaces = (await import("node:os")).networkInterfaces();
+  const address = Object.values(interfaces).flat().find(item =>
+    item && item.family === "IPv4" && !item.internal && /^(10\\.|192\\.168\\.|172\\.(1[6-9]|2\\d|3[01])\\.)/.test(item.address)
+  )?.address || "127.0.0.1";
+  const origin = "http://" + address + ":" + port;
+  const health = await fetch(origin + "/api/health");
+  assert.equal(health.status, 200, "The server must be reachable over a private interface");
+  assert.deepEqual(await health.json(), { status: "ok" });
+  const login = await fetch(origin + "/api/admin/login", {
+    method: "POST", headers: { "content-type": "application/json", origin },
+    body: JSON.stringify({ username: "lan-admin", password: "lan-test-password-not-real" })
+  });
+  assert.equal(login.status, 200, "Admin login must work from a LAN URL");
+  const token = (await login.json()).csrfToken;
+  const cookie = login.headers.get("set-cookie").split(";")[0];
+  assert.ok(token);
+  const payload = await (await fetch(origin + "/api/profile")).json();
+  payload.person.displayName = "LAN test";
+  const headers = { "content-type": "application/json", cookie, "x-csrf-token": token };
+  const blocked = await fetch(origin + "/api/admin/profile", {
+    method: "PUT", headers: { ...headers, origin: "http://foreign.example" }, body: JSON.stringify(payload)
+  });
+  assert.equal(blocked.status, 403, "Cross-origin writes must remain blocked");
+  const saved = await fetch(origin + "/api/admin/profile", {
+    method: "PUT", headers: { ...headers, origin }, body: JSON.stringify(payload)
+  });
+  assert.equal(saved.status, 200, "Valid LAN writes must succeed");
+  assert.equal((await (await fetch(origin + "/api/profile")).json()).person.displayName, "LAN test");
+});
