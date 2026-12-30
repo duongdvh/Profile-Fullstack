@@ -77,6 +77,10 @@ Mở [http://localhost:3000](http://localhost:3000) để xem trang profile. M�
 
 Set `HOST=0.0.0.0`, `PORT=3000`, `NODE_ENV=development`, and leave `PUBLIC_ORIGIN` blank in your private `.env`. Start with `npm start`, find your computer's private IPv4 address using `ipconfig`, then visit `http://YOUR-LAN-IP:3000` from another device on the same trusted network. Restrict port 3000 to Private networks in your OS firewall. Local HTTP is not encrypted; use a trusted LAN only, or HTTPS/VPN for remote access.
 
+### Liên hệ đồng bộ với Profile
+
+Trang liên hệ có Telegram, email mở ứng dụng soạn thư (`mailto:`) và biểu mẫu lời nhắn ẩn danh Google Apps Script được liên kết từ repo [Profile](https://github.com/duongdvh/Profile). Iframe tải trễ (`loading=lazy`) để giảm độ trễ tải ban đầu; nếu iframe bị trình duyệt chặn, người dùng có thể mở biểu mẫu trong tab mới. Nội dung trang hiển thị tức thì từ dữ liệu dự phòng và đồng bộ API sau đó.
+
 ## 3. Thông tin nào nằm ở file nào?
 
 | File / nơi lưu | Nội dung | Có thể đưa lên GitHub? |

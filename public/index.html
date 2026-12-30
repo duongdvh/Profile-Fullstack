@@ -11,9 +11,12 @@
   <meta property="og:description" content="Dùng AI làm bạn đồng hành để biến ý tưởng thành website và sản phẩm hữu ích.">
   <meta property="og:image" content="https://duongdvh.github.io/Profile/images/picture.jpg">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://duongdvh.github.io" crossorigin>
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preload" as="image" href="https://duongdvh.github.io/Profile/images/picture.jpg">
   <title>Đào Văn Hải Dương · AI × Web</title>
-  <link rel="stylesheet" href="./style.css?v=2">
-  <script src="./app.js?v=2" defer></script>
+  <link rel="stylesheet" href="./style.css?v=3">
+  <script src="./app.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#content">Bỏ qua đến nội dung chính</a>
@@ -53,7 +56,7 @@
 
       <div class="portrait-area">
         <button class="portrait-card" type="button" aria-label="Chuyển sang ảnh chân dung tiếp theo">
-          <img id="portrait" src="https://duongdvh.github.io/Profile/images/picture.jpg" alt="Ảnh chân dung Hải Dương" width="560" height="700" fetchpriority="high">
+          <img id="portrait" src="https://duongdvh.github.io/Profile/images/picture.jpg" alt="Ảnh chân dung Hải Dương" width="560" height="700" loading="eager" decoding="async" fetchpriority="high">
         </button>
         <div class="photo-label"><strong id="photo-caption">Khoảnh khắc 01</strong><span class="ai-quote" id="ai-quote" >Mình dùng AI để biến câu hỏi thành bước đi đầu tiên.</span></div>
         
@@ -207,6 +210,16 @@
           </div>
         </div>
         <a class="button primary" href="https://github.com/duongdvh" target="_blank" rel="noopener noreferrer">Theo dõi GitHub ↗</a>
+      </div>
+    </section>
+    <section class="section reveal contact-form-section" id="anonymous-contact" aria-labelledby="anonymous-contact-title">
+      <div class="contact-form-shell">
+        <div class="contact-form-copy">
+          <div class="section-kicker">10 / Lời nhắn riêng tư</div>
+          <h2 id="anonymous-contact-title">Gửi lời nhắn ẩn danh</h2>
+        </div>
+        <iframe class="contact-form-frame" src="https://script.google.com/macros/s/AKfycbzKUzKuUAkuSkE-wNwwefvD4f8TX-Tp1cdszoceBHiFePxfhXtVMTGMj8vbxZDOv6c/exec" title="Biểu mẫu liên hệ ẩn danh của Hải Dương" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <p class="contact-form-fallback">Biểu mẫu không hiển thị? <a href="https://script.google.com/macros/s/AKfycbzKUzKuUAkuSkE-wNwwefvD4f8TX-Tp1cdszoceBHiFePxfhXtVMTGMj8vbxZDOv6c/exec" target="_blank" rel="noopener noreferrer">Mở biểu mẫu trong tab mới ↗</a></p>
       </div>
     </section>
   </main>

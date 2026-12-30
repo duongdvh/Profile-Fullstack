@@ -91,3 +91,18 @@ h1,h2,h3{line-height:1.16;letter-spacing:-.035em;margin:0;text-wrap:balance}
 @media(max-width:900px){.header-inner{gap:12px}.menu-toggle{display:inline-flex;margin-left:auto}#site-nav{display:none;flex-basis:100%;order:4;justify-content:flex-start;padding-bottom:12px}#site-nav.open{display:flex}.hero{gap:28px}.card-grid,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.hero,.section-head,.collab-panel,.card-grid,.skill-grid,.steps,.partner-grid{grid-template-columns:1fr}.hero{padding-block:36px}.hero h1{font-size:clamp(3rem,12vw,5.5rem)}.portrait-area{max-width:420px;width:100%;margin:auto}.section-head{gap:6px}.section{padding-block:36px}.project-table,.project-table tbody,.project-table tr,.project-table td{display:block;width:100%}.project-table thead{display:none}.project-table td{padding:18px}.project-table td+td{padding-top:0}.project-table tr+tr td{border-top:0}.project-table tr+tr{border-top:1px solid var(--line)}.brand{max-width:130px}.header-inner{min-height:64px;gap:8px}.header-admin{padding-inline:10px}.site-footer{display:block}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Contact details and anonymous message form aligned with Profile. */
+.contact-form-section{margin-top:24px}
+.contact-form-shell{border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,3vw,32px);background:var(--surface);box-shadow:var(--shadow)}
+.contact-form-copy{text-align:center;margin:0 auto 20px;max-width:680px}
+.contact-form-copy h2{margin:8px 0 0;font-size:clamp(1.75rem,4vw,2.6rem)}
+.contact-form-frame{display:block;width:100%;height:700px;min-height:660px;max-width:100%;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.contact-form-fallback{margin:12px 0 0;text-align:right;font-size:.875rem;color:var(--muted)}
+.contact-form-fallback a{color:var(--accent);text-underline-offset:3px}
+@media(max-width:650px){.contact-form-frame{height:760px;min-height:660px}.contact-form-fallback{text-align:left}}
+:where(.card,.skill-card,.step,.partner-card,.contact-form-shell){transition:transform .2s ease,box-shadow .2s ease}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  :where(.card,.skill-card,.step,.partner-card,.contact-form-shell):hover{transform:translateY(-3px);box-shadow:0 12px 30px #00000012}
+}
+@media(prefers-reduced-motion:reduce){:where(.card,.skill-card,.step,.partner-card,.contact-form-shell){transition:none}}

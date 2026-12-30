@@ -89,7 +89,7 @@ test("LAN listens on all interfaces and accepts same-origin admin requests from 
     let output = "";
     child.stdout.on("data", chunk => {
       output += chunk;
-      const match = output.match(/listening on port (\\d+)/);
+      const match = output.match(/listening on port (\d+)/);
       if (match) resolve(Number(match[1]));
     });
     child.stderr.on("data", chunk => process.stderr.write(chunk));
@@ -98,7 +98,7 @@ test("LAN listens on all interfaces and accepts same-origin admin requests from 
   });
   const interfaces = (await import("node:os")).networkInterfaces();
   const address = Object.values(interfaces).flat().find(item =>
-    item && item.family === "IPv4" && !item.internal && /^(10\\.|192\\.168\\.|172\\.(1[6-9]|2\\d|3[01])\\.)/.test(item.address)
+    item && item.family === "IPv4" && !item.internal && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(item.address)
   )?.address || "127.0.0.1";
   const origin = "http://" + address + ":" + port;
   const health = await fetch(origin + "/api/health");

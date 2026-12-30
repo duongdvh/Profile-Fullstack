@@ -3,7 +3,7 @@ import express from "express";
 import helmet from "helmet";
 import session from "express-session";
 import FileStoreFactory from "session-file-store";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -32,7 +32,7 @@ app.disable("x-powered-by");
 if (production) app.set("trust proxy", 1);
 app.use(helmet({ contentSecurityPolicy: { directives: {
   defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'"],
-  imgSrc: ["'self'", "https:", "data:"], connectSrc: ["'self'"],
+  imgSrc: ["'self'", "https:", "data:"], frameSrc: ["'self'", "https://script.google.com", "https://script.googleusercontent.com"], connectSrc: ["'self'"],
   objectSrc: ["'none'"], baseUri: ["'self'"], formAction: ["'self'"], frameAncestors: ["'none'"], upgradeInsecureRequests: production ? [] : null
 }}}));
 app.use("/api", (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
