@@ -146,3 +146,38 @@ test("LAN listens on all interfaces and accepts same-origin admin requests from 
   assert.equal(saved.status, 200, "Valid LAN writes must succeed");
   assert.equal((await (await fetch(origin + "/api/profile")).json()).person.displayName, "LAN test");
 });
+
+
+test("Omitted HOST still accepts private-network connections", { timeout: 30000 }, async t => {
+  const dir = await mkdtemp(path.join(tmpdir(), "profile-lan-default-test-"));
+  const { HOST: ignored, ...environment } = process.env;
+  const child = spawn(process.execPath, ["server.js"], {
+    env: { ...environment, NODE_ENV: "test", PORT: "0", DATA_DIR: dir,
+      PUBLIC_ORIGIN: "http://localhost:3000", SESSION_SECRET: "test-only-default-lan-secret-at-least-32-chars" },
+    stdio: ["ignore", "pipe", "pipe"]
+  });
+  t.after(async () => {
+    if (child.exitCode === null) { const exited = once(child, "exit"); child.kill(); await exited; }
+    await rm(dir, { recursive: true, force: true });
+  });
+  const port = await new Promise((resolve, reject) => {
+    let buffer = "";
+    child.stdout.on("data", chunk => {
+      buffer += chunk;
+      const match = buffer.match(/listening on port (\d+)/);
+      if (match) resolve(Number(match[1]));
+    });
+    child.stderr.on("data", chunk => process.stderr.write(chunk));
+    child.once("error", reject);
+    child.once("exit", code => reject(new Error("Server stopped: " + code)));
+  });
+  const candidate = Object.values((await import("node:os")).networkInterfaces()).flat().find(item =>
+    item?.family === "IPv4" && !item.internal && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(item.address)
+  )?.address;
+  const address = candidate || "127.0.0.1";
+  const origin = "http://" + address + ":" + port;
+  assert.equal((await fetch(origin + "/api/health")).status, 200);
+  const response = await fetch(origin + "/api/ready");
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).status, "ready");
+});

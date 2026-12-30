@@ -7,13 +7,15 @@ import { rateLimit } from "express-rate-limit";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
+import os from "node:os";
 import { fileURLToPath } from "node:url";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const port = Number(process.env.PORT ?? 3000);
-// Bind to loopback by default while developing. Set HOST=0.0.0.0 to serve other LAN devices.
-const host = process.env.HOST || (process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1");
+// Accept LAN connections by default; HOST=127.0.0.1 explicitly opts into local-only mode.
+// A missing HOST in an existing .env must not silently block other LAN devices.
+const host = process.env.HOST?.trim() || "0.0.0.0";
 if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error("PORT must be an integer from 0 to 65535.");
 if (host !== "localhost" && !/^(?:[0-9a-f:.]+)$/i.test(host)) throw new Error("HOST must be an IP address or localhost.");
 const dataDir = path.resolve(process.env.DATA_DIR || path.join(root, "data"));
@@ -216,7 +218,20 @@ await fs.mkdir(dataDir, { recursive: true });
 const server = app.listen(port, host, () => {
   const actualPort = server.address().port;
   console.log("Profile Fullstack listening on port " + actualPort + " (host: " + host + ")");
-  if (host === "0.0.0.0" || host === "::") console.log("LAN clients can connect using this computer's private IP and port " + actualPort + ".");
+  console.log("Local: http://localhost:" + actualPort);
+  if (host === "0.0.0.0" || host === "::") {
+    const addresses = new Set();
+    for (const interfaces of Object.values(os.networkInterfaces())) {
+      for (const address of interfaces || []) {
+        if (address.family === "IPv4" && !address.internal &&
+          /^(10\\.|192\\.168\\.|172\\.(1[6-9]|2\\d|3[01])\\.)/.test(address.address))
+          addresses.add(address.address);
+      }
+    }
+    if (addresses.size) for (const address of addresses) console.log("LAN: http://" + address + ":" + actualPort);
+    else console.log("LAN: Find your computer's private IPv4 using ipconfig (Windows) or ip addr (Linux).");
+    console.log("If another device cannot connect, allow TCP " + actualPort + " on your trusted Private network firewall and check Wi-Fi client isolation.");
+  }
 });
 server.on("error", error => {
   console.error("Cannot start HTTP server:", error.message);
