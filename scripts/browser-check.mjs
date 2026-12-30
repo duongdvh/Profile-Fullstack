@@ -62,8 +62,8 @@ try {
       assert.equal(await page.locator('#project-rows a[href="https://github.com/duongdvh/gon-kit"]').count(),1);
       assert.equal(await page.locator('#contact-links a[href*="zalo.me"]').count(),0);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,"Horizontal overflow at "+width);
-      assert.equal((await (await page.request.get("/api/health")).json()).status,"ok");
-      const session=await (await page.request.get("/api/admin/session")).json();
+      assert.equal((await (await page.request.get(base+"/api/health")).json()).status,"ok");
+      const session=await (await page.request.get(base+"/api/admin/session")).json();
       assert.equal(session.authenticated,false,"Session must be isolated at "+width);
       assert.deepEqual(issues,[],"JS errors at "+width);
       await page.close();
