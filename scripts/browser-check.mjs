@@ -27,8 +27,6 @@ try {
     assert.deepEqual(errors,[]);await page.close();
     console.log("Browser smoke passed at "+width+"px");
   }
-} finally {await browser.close();}
-
 const slow = await browser.newPage({viewport:{width:390,height:840},reducedMotion:"reduce"});
 try {
   await slow.route("**/api/profile",async route=>{await new Promise(resolve=>setTimeout(resolve,5000));await route.abort();});
@@ -39,3 +37,5 @@ try {
   assert.equal(await slow.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   console.log("Slow-API first render passed");
 } finally {await slow.close();}
+
+} finally {await browser.close();}
