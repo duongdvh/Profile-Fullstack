@@ -60,21 +60,46 @@
       { title: "03 · Hoàn thiện rồi chia sẻ", description: "Ưu tiên trải nghiệm dễ hiểu, hữu ích." }
     ],
     projects: [
-      {
-        name: "SkillLoop",
-        status: "Đang phát triển",
-        goal: "Giúp mọi người học kỹ năng bằng mục tiêu nhỏ, lộ trình thực hành, AI Coach và cộng đồng; hướng tới lưu tiến độ khi cấu hình Supabase.",
-        repoUrl: "https://github.com/duongdvh/SkillLoop"
-      },
-      {
-        name: "Gọn",
-        status: "Đang mở rộng",
-        goal: "Gom tiện ích số và công cụ Idea → AI vào một website dễ dùng, ưu tiên riêng tư và xử lý tệp ngay trên thiết bị.",
-        websiteUrl: "https://duongdvh.github.io/Gon/",
-        repoUrl: "https://github.com/duongdvh/Gon"
-      }
+          {
+                "name": "SkillLoop",
+                "status": "Đang phát triển",
+                "goal": "Nền tảng cộng đồng học tập với lộ trình kỹ năng, kế hoạch có AI hỗ trợ, dự án và nhóm học cùng nhau.",
+                "websiteUrl": "https://duongdvh.github.io/SkillLoop/",
+                "repoUrl": "https://github.com/duongdvh/SkillLoop"
+          },
+          {
+                "name": "Gọn (Gon)",
+                "status": "Có website",
+                "goal": "Bộ công cụ ưu tiên riêng tư trên trình duyệt: PDF, ảnh, văn bản, JSON, mã QR, mật khẩu và nén ảnh.",
+                "websiteUrl": "https://duongdvh.github.io/Gon/",
+                "repoUrl": "https://github.com/duongdvh/Gon"
+          },
+          {
+                "name": "gon-kit",
+                "status": "Mã nguồn mở",
+                "goal": "Bộ công cụ local-first kiểm tra biến môi trường: TypeScript SDK, Node.js CLI và FastAPI; có quy trình phát hành npm/Docker.",
+                "repoUrl": "https://github.com/duongdvh/gon-kit"
+          },
+          {
+                "name": "Creator-Auto-Studio",
+                "status": "Mã nguồn mở",
+                "goal": "Studio chạy trên Windows hỗ trợ tạo video ngắn, AI skills, BYOK và quy trình đăng tải đa nền tảng có kiểm soát.",
+                "repoUrl": "https://github.com/duongdvh/Creator-Auto-Studio"
+          },
+          {
+                "name": "PC-MASTER",
+                "status": "Có bản phát hành",
+                "goal": "Bộ tiện ích Windows tiếng Việt hỗ trợ quản lý ứng dụng, lên lịch tác vụ, giám sát và bảo trì máy tính.",
+                "repoUrl": "https://github.com/duongdvh/PC-MASTER"
+          },
+          {
+                "name": "Profile-Fullstack",
+                "status": "Fullstack · Node.js",
+                "goal": "Website hồ sơ cá nhân có Express API, trang quản trị riêng, quản lý dữ liệu, kiểm thử CI và hỗ trợ truy cập LAN.",
+                "repoUrl": "https://github.com/duongdvh/Profile-Fullstack"
+          }
     ],
-    upcomingPlans: [
+        upcomingPlans: [
       {
         name: "Video & nội dung cùng AI",
         status: "Ý tưởng mở · tìm cộng sự",

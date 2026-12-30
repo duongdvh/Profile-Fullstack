@@ -181,3 +181,16 @@ test("Omitted HOST still accepts private-network connections", { timeout: 30000 
   assert.equal(response.status, 200);
   assert.equal((await response.json()).status, "ready");
 });
+
+test("Featured projects contain six verified GitHub repositories without private contacts", async () => {
+  const profile=JSON.parse(await readFile(path.join(process.cwd(),"data/profile.json"),"utf8"));
+  assert.equal(profile.projects.length,6);
+  const names=new Set();
+  for(const project of profile.projects){
+    assert.ok(project.id && project.name && project.goal && project.repoUrl);
+    assert.match(project.repoUrl,/^https:\/\/github\.com\/duongdvh\/[a-zA-Z0-9-]+$/);
+    assert.ok(!names.has(project.id));
+    names.add(project.id);
+  }
+  assert.equal(JSON.stringify(profile).includes("zalo.me"),false);
+});
