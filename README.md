@@ -1,4 +1,19 @@
+<p align="right"><a href="./README.md"><img alt="Tiếng Việt" src="https://img.shields.io/badge/VN-Ti%E1%BA%BFng%20Vi%E1%BB%87t-138c78?style=for-the-badge"></a> <a href="./README.en.md"><img alt="English" src="https://img.shields.io/badge/EN-English-355d91?style=for-the-badge"></a></p>
+
 # Profile Fullstack · HACKATO
+<p align="center"><strong>Website portfolio Express với quản trị, API và hỗ trợ LAN.</strong></p>
+<p align="center">[GitHub](https://github.com/duongdvh/Profile-Fullstack)</p>
+<p align="center"><img src="docs/images/overview.svg" alt="Profile Fullstack" width="880"></p>
+<p align="center"><sub>Ảnh minh họa chức năng, không phải ảnh chụp giao diện.</sub></p>
+
+| Điểm nổi bật | Nội dung |
+|---|---|
+| 01 | Express API |
+| 02 | Quản trị session & CSRF |
+| 03 | Giao diện responsive |
+
+---
+
 
 **Tiếng Việt** | [English](#english)
 
