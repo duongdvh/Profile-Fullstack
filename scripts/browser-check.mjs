@@ -44,7 +44,7 @@ try {
   const deviceSizes=[320,360,375,390,412,430,600,768,1024,1440];
   const {networkInterfaces}=await import("node:os");
   const lanAddress=Object.values(networkInterfaces()).flat().find(item=>
-    item?.family==="IPv4" && !item.internal && /^(10\\.|192\\.168\\.|172\\.(1[6-9]|2\\d|3[01])\\.)/.test(item.address)
+    item?.family==="IPv4" && !item.internal && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(item.address)
   )?.address;
   const lanBase=lanAddress?"http://"+lanAddress+":3000":base;
   const contexts=[];
