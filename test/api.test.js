@@ -40,6 +40,7 @@ test("API health, authentication, validation, persistence and logout", {timeout:
   assert.ok(initial.body.person.firstName);
   assert.equal((await call("/api/admin/profile")).response.status,401);
   assert.equal((await call("/api/nope")).response.status,404);
+  assert.deepEqual((await call("/api/ready")).body,{status:"ready"});
   const credentials={username:"test-admin",password:"test-password-not-real"};
   assert.equal((await call("/api/admin/login",{method:"POST",body:credentials,origin:"https://foreign.example"})).response.status,403);
   assert.equal((await call("/api/admin/login",{method:"POST",body:{...credentials,password:"wrong"}})).response.status,401);
@@ -49,6 +50,15 @@ test("API health, authentication, validation, persistence and logout", {timeout:
   assert.ok(token);assert.equal((await call("/api/admin/session",{auth:true})).body.authenticated,true);
   const updated=structuredClone(initial.body);updated.person.displayName="Kiểm thử tiếng Việt";updated.person.aliases=[];updated.photos.files=[updated.photos.files[0]];
   const save=(body,csrf=true)=>call("/api/admin/profile",{method:"PUT",body,auth:true,csrf,origin:base});
+  const revision=(await call("/api/admin/profile",{auth:true})).response.headers.get("etag");
+  assert.ok(revision);
+  const guardedSave=async(body,tag)=>{
+    const response=await fetch(base+"/api/admin/profile",{
+      method:"PUT",headers:{"content-type":"application/json",cookie,"x-csrf-token":token,"if-match":tag,origin:base},
+      body:JSON.stringify(body)
+    });
+    return {response,body:await response.json()};
+  };
   assert.equal((await save(updated,false)).response.status,403);
   for(const bad of [
     {...updated,projects:[null]},
@@ -61,10 +71,20 @@ test("API health, authentication, validation, persistence and logout", {timeout:
   assert.ok(saved.body.profile.projects.at(-1).id);
   assert.equal((await call("/api/profile")).body.person.displayName,"Kiểm thử tiếng Việt");
   assert.equal(JSON.parse(await readFile(path.join(dir,"profile.json"),"utf8")).person.displayName,"Kiểm thử tiếng Việt");
+  const successful=await guardedSave(updated,(await call("/api/admin/profile",{auth:true})).response.headers.get("etag"));
+  assert.equal(successful.response.status,200);
+  assert.ok(successful.response.headers.get("etag"));
+  const rejected=await guardedSave(added,revision);
+  assert.equal(rejected.response.status,409,"Stale edits must not overwrite a newer save");
+  assert.equal((await call("/api/profile")).body.person.displayName,updated.person.displayName);
+  const sameRevision=(await call("/api/admin/profile",{auth:true})).response.headers.get("etag");
+  const concurrent=await Promise.all([guardedSave(added,sameRevision),guardedSave(updated,sameRevision)]);
+  assert.deepEqual(concurrent.map(x=>x.response.status).sort(),[200,409]);
   const parallel=await Promise.all([save(updated),save(added)]);
   assert.ok(parallel.every(result=>result.response.status===200));
   await writeFile(path.join(dir,"profile.json"),"{");
   assert.equal((await call("/api/profile")).response.status,500);
+  assert.equal((await call("/api/ready")).response.status,503);
   assert.equal((await save(updated)).response.status,200);
   assert.equal((await call("/api/admin/logout",{method:"POST",body:{},auth:true,csrf:true})).response.status,200);
   assert.equal((await call("/api/admin/profile",{auth:true})).response.status,401);

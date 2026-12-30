@@ -19,6 +19,9 @@ if (host !== "localhost" && !/^(?:[0-9a-f:.]+)$/i.test(host)) throw new Error("H
 const dataDir = path.resolve(process.env.DATA_DIR || path.join(root, "data"));
 const profilePath = path.join(dataDir, "profile.json");
 const FileStore = FileStoreFactory(session);
+// Serialize mutations so a revision check and the atomic file replacement are one operation.
+let mutationQueue = Promise.resolve();
+const revisionOf = data => '"' + crypto.createHash("sha256").update(JSON.stringify(data)).digest("hex") + '"';
 const production = process.env.NODE_ENV === "production";
 const secret = process.env.SESSION_SECRET || crypto.randomBytes(48).toString("hex");
 if (production) {
@@ -49,7 +52,8 @@ function originGuard(req, res, next) {
   // In LAN development, each device uses the machine's IP/hostname as its origin.
   // Keep production pinned to its explicitly configured HTTPS origin.
   const expected = production ? process.env.PUBLIC_ORIGIN : req.protocol + "://" + req.get("host");
-  if (origin && origin !== expected) return res.status(403).json({ error: "Origin không hợp lệ." });
+  if ((origin && origin !== expected) || req.get("sec-fetch-site") === "cross-site")
+    return res.status(403).json({ error: "Origin không hợp lệ." });
   next();
 }
 function jsonOnly(req, res, next) {
@@ -136,6 +140,16 @@ async function writeProfile(data) {
   } finally { await fs.rm(temp, { force: true }); }
 }
 app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
+app.get("/api/ready", async (_req, res) => {
+  try {
+    const profile = await readProfile();
+    if (!profile || !profile.person || !Array.isArray(profile.projects)) throw new Error("Invalid profile data");
+    res.json({ status: "ready" });
+  } catch (error) {
+    console.error("Readiness failed:", error.message);
+    res.status(503).json({ status: "unavailable" });
+  }
+});
 app.get("/api/profile", async (_req, res, next) => {
   try { res.set("Cache-Control", "no-store"); res.json(await readProfile()); } catch (e) { next(e); }
 });
@@ -161,15 +175,32 @@ app.post("/api/admin/logout", originGuard, jsonOnly, authenticated, csrf, (req, 
   res.json({ authenticated: false });
 }));
 app.get("/api/admin/profile", authenticated, async (_req, res, next) => {
-  try { res.set("Cache-Control", "no-store"); res.json(await readProfile()); } catch (e) { next(e); }
+  try {
+    const profile = await readProfile();
+    res.set("Cache-Control", "no-store");
+    res.set("ETag", revisionOf(profile));
+    res.json(profile);
+  } catch (e) { next(e); }
 });
 app.put("/api/admin/profile", originGuard, jsonOnly, authenticated, csrf, async (req, res, next) => {
   let result;
   try { result = validate(req.body); } catch (error) { return res.status(400).json({ error: error.message }); }
-  try { await writeProfile(result); res.json({ saved: true, profile: result }); }
-  catch (error) { next(error); }
+  const task = mutationQueue.then(async () => {
+    const current = await readProfile();
+    const ifMatch = req.get("if-match");
+    if (ifMatch && ifMatch !== revisionOf(current)) {
+      return res.status(409).json({ error: "Hồ sơ đã được thay đổi ở phiên khác. Hãy tải lại dữ liệu trước khi lưu để tránh ghi đè." });
+    }
+    await writeProfile(result);
+    res.set("ETag", revisionOf(result));
+    return res.json({ saved: true, profile: result });
+  });
+  mutationQueue = task.catch(() => {});
+  try { await task; } catch (error) { next(error); }
 });
 app.use("/api", (_req, res) => res.status(404).json({ error: "Không tìm thấy API." }));
+// Never allow browser caching of the admin shell, including after logout.
+app.use("/admin.html", (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
 app.use(express.static(path.join(root, "public"), { extensions: ["html"], maxAge: production ? "1h" : 0 }));
 app.use((error, _req, res, _next) => {
   console.error("Request failed:", error.message);
