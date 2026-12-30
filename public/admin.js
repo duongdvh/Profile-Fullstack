@@ -2,7 +2,7 @@
 "use strict";
 const $=(s,r=document)=>r.querySelector(s);
 const editor=$("#editor"),loginPanel=$("#login-panel"),status=$("#save-status"),loginNotice=$("#login-notice");
-let csrfToken="",data=null,busy=false;
+let csrfToken="",data=null,busy=false,profileRevision="";
 const discard=()=>!status.dataset.dirty||confirm("Bạn có thay đổi chưa lưu. Bỏ những thay đổi này?");
 function setBusy(value){busy=value;document.querySelectorAll("form button, form input, form textarea, form select").forEach(control=>control.disabled=value);}
 window.addEventListener("beforeunload",event=>{if(status.dataset.dirty){event.preventDefault();event.returnValue="";}});
@@ -44,7 +44,9 @@ async function api(url,options={}){
  const headers={"Content-Type":"application/json",...(csrfToken?{"x-csrf-token":csrfToken}:{}),...(options.headers||{})};
  const res=await fetch(url,{credentials:"same-origin",...options,headers});
  const body=await res.json().catch(()=>({error:"Máy chủ trả về nội dung không hợp lệ."}));
- if(!res.ok)throw new Error(body.error||"Yêu cầu thất bại ("+res.status+").");return body;
+ if(!res.ok)throw new Error(body.error||"Yêu cầu thất bại ("+res.status+").");
+ if(url==="/api/admin/profile" && res.headers.get("etag"))profileRevision=res.headers.get("etag");
+ return body;
 }
 async function load(){
  const session=await api("/api/admin/session");
@@ -78,12 +80,12 @@ document.querySelectorAll("[data-add]").forEach(button=>button.addEventListener(
 $("#reload").addEventListener("click",async()=>{if(busy||!discard())return;setBusy(true);try{await load()}catch(error){status.textContent=error.message}finally{setBusy(false)}});
 $("#logout").addEventListener("click",async()=>{
  if(busy||!discard())return;setBusy(true);
- try{await api("/api/admin/logout",{method:"POST",body:"{}"});csrfToken="";data=null;delete status.dataset.dirty;editor.hidden=true;loginPanel.hidden=false}
+ try{await api("/api/admin/logout",{method:"POST",body:"{}"});csrfToken="";data=null;profileRevision="";delete status.dataset.dirty;editor.hidden=true;loginPanel.hidden=false}
  catch(error){status.textContent=error.message}finally{setBusy(false)}
 });
 editor.addEventListener("submit",async e=>{
  e.preventDefault();if(busy)return;const payload=collect();setBusy(true);status.textContent="Đang lưu…";
- try{const result=await api("/api/admin/profile",{method:"PUT",body:JSON.stringify(payload)});data=result.profile;fill();status.textContent="Đã lưu. Tải lại trang profile công khai để xem.";delete status.dataset.dirty}
+ try{const result=await api("/api/admin/profile",{method:"PUT",headers:profileRevision?{"If-Match":profileRevision}:{},body:JSON.stringify(payload)});data=result.profile;fill();status.textContent="Đã lưu. Tải lại trang profile công khai để xem.";delete status.dataset.dirty}
  catch(error){status.textContent=error.message;status.focus()}finally{setBusy(false)}
 });
 setBusy(true);load().catch(error=>{loginPanel.hidden=false;loginNotice.textContent=error.message}).finally(()=>setBusy(false));

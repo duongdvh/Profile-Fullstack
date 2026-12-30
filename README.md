@@ -167,11 +167,20 @@ Chạy `npm test` để kiểm tra health, session, CSRF, dữ liệu sai, ghi h
 3. Đừng gửi secret mới vào chat, issue, README hoặc ảnh chụp. Đặt nó cục bộ trong `.env` hoặc trực tiếp trong mục Secrets của host.
 4. Nếu chỉ lộ `SESSION_SECRET`, tạo giá trị mới bằng lệnh Node phía trên, cập nhật trên host và đăng nhập lại. Mọi session cũ sẽ mất hiệu lực.
 
+### Độ tin cậy và kiểm soát thay đổi
+
+- Endpoint `GET /api/ready` kiểm tra JSON hồ sơ có thể đọc được, trả HTTP 503 khi dữ liệu lỗi. Dùng cho health check ở hosting; `/api/health` chỉ cho biết tiến trình Express còn chạy.
+- `GET /api/admin/profile` trả `ETag` theo nội dung file. Trang admin gửi `If-Match` khi lưu. Nếu một phiên khác đã sửa hồ sơ, server trả `409 Conflict` để tránh mất dữ liệu; hãy tải lại trang và nhập lại những thay đổi cần giữ.
+- Thao tác cập nhật được xếp hàng để tránh đua tranh ghi file; tệp được ghi tạm rồi đổi tên nguyên tử. Mô hình tệp phù hợp **một tiến trình/instance** với persistent disk, chưa phải cơ sở dữ liệu đa người dùng.
+- Chỉ nhập mật khẩu trên mạng LAN đáng tin cậy hoặc dùng HTTPS. Không công bố cổng HTTP quản trị lên Internet.
+- Một website fullstack **không nhất thiết** cần database, framework frontend hay đăng ký tài khoản: chúng chỉ nên bổ sung khi có nhu cầu thực tế.
+
 ## 7. API và cấu trúc
 
 | Method | Path | Quyền | Mục đích |
 | --- | --- | --- | --- |
 | GET | `/api/health` | Công khai | Kiểm tra server |
+| GET | `/api/ready` | Công khai | Kiểm tra dữ liệu hồ sơ sẵn sàng |
 | GET | `/api/profile` | Công khai | Đọc dữ liệu profile |
 | GET | `/api/admin/session` | Session | Kiểm tra trạng thái đăng nhập |
 | POST | `/api/admin/login` | Giới hạn tần suất | Đăng nhập |
