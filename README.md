@@ -10,6 +10,15 @@ Mục dự án trên giao diện và API hiện gồm 6 repo đã đối chiếu
 
 **Kiểm thử 10 thiết bị mô phỏng:** Chromium tạo 10 browser context cô lập với kích thước 320, 360, 375, 390, 412, 430, 600, 768, 1024, 1440px. Các trường hợp kiểm tra truy cập public, API health, trạng thái phiên quản trị, hiển thị đủ dự án và không tràn ngang. Đây là mô phỏng CI, **không phải** kết quả trên 10 thiết bị vật lý hoặc 10 mạng LAN thật. Hạ tầng mạng Windows/router phải kiểm tra thêm trên máy chạy server.
 
+### Phiên bản giao diện nâng cấp (V4)
+
+- Giao diện sáng/tối có nút chuyển, lưu lựa chọn trên thiết bị; màu sắc tương phản theo theme.
+- Thanh tiến độ cuộn, thanh điều hướng kính mờ cố định, chỉ báo mục đang xem và nút trở về đầu trang.
+- Nền aurora CSS, chữ gradient, thẻ có ánh sáng tương tác theo trỏ chuột, hiệu ứng xuất hiện theo cuộn và nhãn ấn tượng cho ảnh chân dung.
+- Bộ lọc dự án thật theo Web & App, AI, Windows và Công cụ; giữ liên kết Github và dữ liệu API gốc.
+- Tôn trọng `prefers-reduced-motion`, `focus-visible`, thiết bị cảm ứng, màn hình nhỏ; không thêm thư viện hoạt ảnh hoặc tài nguyên CDN.
+- CI kiểm tra sáng/tối, bộ lọc, 10 ngữ cảnh trình duyệt mô phỏng, API và trang quản trị.
+
 ### Giao diện mới
 
 - Portfolio sáng, responsive: giới thiệu, dự án, kỹ năng, kế hoạch và liên hệ; ưu tiên đọc trên điện thoại.
