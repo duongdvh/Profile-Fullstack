@@ -78,7 +78,8 @@ test("API health, authentication, validation, persistence and logout", {timeout:
   assert.equal(rejected.response.status,409,"Stale edits must not overwrite a newer save");
   assert.equal((await call("/api/profile")).body.person.displayName,updated.person.displayName);
   const sameRevision=(await call("/api/admin/profile",{auth:true})).response.headers.get("etag");
-  const concurrent=await Promise.all([guardedSave(added,sameRevision),guardedSave(updated,sameRevision)]);
+  const different={...updated,person:{...updated.person,displayName:"Concurrent edit"}};
+  const concurrent=await Promise.all([guardedSave(added,sameRevision),guardedSave(different,sameRevision)]);
   assert.deepEqual(concurrent.map(x=>x.response.status).sort(),[200,409]);
   const parallel=await Promise.all([save(updated),save(added)]);
   assert.ok(parallel.every(result=>result.response.status===200));
