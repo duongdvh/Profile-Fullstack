@@ -115,8 +115,7 @@
     contacts: [
       { type: "link", label: "Telegram · @hackatoo", href: "https://t.me/hackatoo" },
       { type: "alias", label: "Biệt danh", value: "HACKATO · @hackato" },
-      { type: "link", label: "duongdvh.py@gmail.com", href: "mailto:duongdvh.py@gmail.com" },
-      { type: "link", label: "Kết nối qua Zalo ↗", href: "https://zalo.me/0399839304" }
+      { type: "link", label: "duongdvh.py@gmail.com", href: "mailto:duongdvh.py@gmail.com" }
     ]
   };
 
@@ -141,7 +140,7 @@
   async function loadProfileData() {
     if (!PROFILE_API_URL) return PROFILE_DATA;
     try {
-      const response = await fetch(PROFILE_API_URL, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(8000) });
+      const response = await fetch(PROFILE_API_URL, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(3500) });
       if (!response.ok) throw new Error("Profile API returned " + response.status);
       const data = await response.json();
       if (!data?.person?.firstName || !Array.isArray(data.projects)) throw new Error("Invalid profile");
@@ -365,6 +364,7 @@
       activePhoto = (index + photoPaths.length) % photoPaths.length;
       const request = ++activeRequest;
       const image = new Image();
+      image.decoding = "async";
       let updated = false;
       const update = () => {
         if (updated || request !== activeRequest) return;
@@ -438,9 +438,10 @@
   }
 
   async function initialize() {
-
+    // Show local content immediately rather than blocking the first render on the API.
+    renderProfile(PROFILE_DATA);
     const profileData = await loadProfileData();
-    renderProfile(profileData);
+    if (profileData !== PROFILE_DATA) renderProfile(profileData);
     // Only the portrait carousel moves, and only after explicit opt-in.
     setupPhotoCarousel(profileData.photos).catch(error => console.error("Could not start photo carousel.", error));
   }

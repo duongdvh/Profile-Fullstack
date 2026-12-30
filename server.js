@@ -3,7 +3,7 @@ import express from "express";
 import helmet from "helmet";
 import session from "express-session";
 import FileStoreFactory from "session-file-store";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -11,7 +11,11 @@ import { fileURLToPath } from "node:url";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
-const port = Number(process.env.PORT || 3000);
+const port = Number(process.env.PORT ?? 3000);
+// Bind to loopback by default while developing. Set HOST=0.0.0.0 to serve other LAN devices.
+const host = process.env.HOST || (process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1");
+if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error("PORT must be an integer from 0 to 65535.");
+if (host !== "localhost" && !/^(?:[0-9a-f:.]+)$/i.test(host)) throw new Error("HOST must be an IP address or localhost.");
 const dataDir = path.resolve(process.env.DATA_DIR || path.join(root, "data"));
 const profilePath = path.join(dataDir, "profile.json");
 const FileStore = FileStoreFactory(session);
@@ -28,7 +32,7 @@ app.disable("x-powered-by");
 if (production) app.set("trust proxy", 1);
 app.use(helmet({ contentSecurityPolicy: { directives: {
   defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'"],
-  imgSrc: ["'self'", "https:", "data:"], connectSrc: ["'self'"],
+  imgSrc: ["'self'", "https:", "data:"], frameSrc: ["'self'", "https://script.google.com", "https://script.googleusercontent.com"], connectSrc: ["'self'"],
   objectSrc: ["'none'"], baseUri: ["'self'"], formAction: ["'self'"], frameAncestors: ["'none'"], upgradeInsecureRequests: production ? [] : null
 }}}));
 app.use("/api", (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
@@ -42,7 +46,9 @@ app.use(session({
 
 function originGuard(req, res, next) {
   const origin = req.get("origin");
-  const expected = process.env.PUBLIC_ORIGIN || req.protocol + "://" + req.get("host");
+  // In LAN development, each device uses the machine's IP/hostname as its origin.
+  // Keep production pinned to its explicitly configured HTTPS origin.
+  const expected = production ? process.env.PUBLIC_ORIGIN : req.protocol + "://" + req.get("host");
   if (origin && origin !== expected) return res.status(403).json({ error: "Origin không hợp lệ." });
   next();
 }
@@ -170,4 +176,12 @@ app.use((error, _req, res, _next) => {
   res.status(error.status || 500).json({ error: error.status && error.status < 500 ? error.message : "Máy chủ gặp lỗi. Vui lòng thử lại." });
 });
 await fs.mkdir(dataDir, { recursive: true });
-const server = app.listen(port, () => console.log("Profile Fullstack listening on port " + server.address().port));
+const server = app.listen(port, host, () => {
+  const actualPort = server.address().port;
+  console.log("Profile Fullstack listening on port " + actualPort + " (host: " + host + ")");
+  if (host === "0.0.0.0" || host === "::") console.log("LAN clients can connect using this computer's private IP and port " + actualPort + ".");
+});
+server.on("error", error => {
+  console.error("Cannot start HTTP server:", error.message);
+  process.exitCode = 1;
+});
