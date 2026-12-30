@@ -2,6 +2,14 @@
 
 **Tiếng Việt** | [English](#english)
 
+[![CI](https://github.com/duongdvh/Profile-Fullstack/actions/workflows/ci.yml/badge.svg)](https://github.com/duongdvh/Profile-Fullstack/actions/workflows/ci.yml)
+
+### Giao diện mới
+
+- Portfolio sáng, responsive: giới thiệu, dự án, kỹ năng, kế hoạch và liên hệ; ưu tiên đọc trên điện thoại.
+- Trang admin có mục chỉnh ảnh, danh sách dự án và liên hệ; cảnh báo khi chưa lưu; không cần thêm framework.
+- Kiểm thử API bằng `npm test`; GitHub Actions chạy kiểm thử Chromium tại 375, 768 và 1440 px.
+
 Ứng dụng profile fullstack của **Đào Văn Hải Dương · HACKATO**. Repo Profile tĩnh hiện tại vẫn hoạt động độc lập; repo này thêm backend Node.js/Express và trang quản trị để cập nhật nội dung.
 
 > **Quan trọng:** dữ liệu trong `data/profile.json` được trả công khai qua API `GET /api/profile`. Chỉ đặt thông tin bạn đồng ý công khai vào đó. Mật khẩu, token, khóa API và thông tin đăng nhập phải nằm trong `.env` ở máy chạy app hoặc mục Environment Variables/Secrets của host.
@@ -83,7 +91,7 @@ Mở [http://localhost:3000](http://localhost:3000) để xem trang profile. M�
 
 1. Chạy server như hướng dẫn phía trên.
 2. Mở `/admin.html` và nhập `ADMIN_USERNAME`, `ADMIN_PASSWORD` đã đặt trong `.env`.
-3. Chỉnh thông tin cá nhân, dự án đang phát triển, kế hoạch tìm cộng sự hoặc liên hệ.
+3. Chỉnh thông tin cá nhân, ảnh, dự án đang phát triển, kế hoạch tìm cộng sự hoặc liên hệ. Ảnh nhận thư mục HTTPS kết thúc bằng `/` và danh sách tên tệp từng dòng. Các ảnh phải là ảnh được phép công khai.
 4. Nhấn **Lưu thay đổi**. API kiểm tra dữ liệu rồi ghi vào `data/profile.json`.
 5. Tải lại trang profile công khai để xem nội dung mới.
 
@@ -108,20 +116,31 @@ GitHub Pages **không chạy backend Express**. Giữ GitHub Pages cho repo Prof
 | `PORT` | Dùng port do host cung cấp; app mặc định 3000 nếu không có |
 | `PUBLIC_ORIGIN` | Origin HTTPS chính xác, ví dụ `https://profile.example.com` (không thêm dấu `/` cuối) |
 | `ADMIN_USERNAME` | Tên đăng nhập quản trị do bạn chọn |
-| `ADMIN_PASSWORD` | Mật khẩu dài, riêng biệt |
+| `ADMIN_PASSWORD` | Mật khẩu dài, riêng biệt, ít nhất 12 ký tự |
 | `SESSION_SECRET` | Chuỗi ngẫu nhiên, ổn định, ít nhất 32 ký tự |
 
-5. Gắn persistent disk cho thư mục `data`, nơi chứa `profile.json` và `sessions/`. Xác nhận host mount disk đúng đường dẫn trước khi dùng trang admin.
+5. Gắn persistent disk tại một đường dẫn riêng (ví dụ `/var/data`), đặt `DATA_DIR=/var/data`. App đọc dữ liệu mẫu trong repo khi chưa có `profile.json` trên disk; thay đổi đầu tiên sẽ ghi vào disk. Cấp quyền ghi cho user chạy app, không mount đè thư mục mã nguồn. Nếu đã có dữ liệu, sao lưu và chuyển `profile.json` hiện tại vào disk trước khi đổi cấu hình.
 
 ### Lưu ý khi triển khai
 
 - Không dùng giá trị mẫu trong `.env.example` ở môi trường công khai.
-- Production cần `SESSION_SECRET`; server sẽ không khởi động nếu biến này bị thiếu.
+- Production yêu cầu `SESSION_SECRET` ngẫu nhiên ít nhất 32 ký tự, `ADMIN_PASSWORD` ít nhất 12 ký tự và `PUBLIC_ORIGIN` HTTPS chính xác; server từ chối cấu hình mẫu/thiếu. Cấu hình giả định một reverse proxy tin cậy trực tiếp trước Express; không expose trực tiếp cổng HTTP production.
 - Giữ `SESSION_SECRET` ổn định khi restart để session không bị mất bất ngờ. Nếu đổi secret, các phiên đăng nhập hiện tại sẽ hết hạn.
 - Hệ thống lưu file và session trên đĩa, phù hợp **một instance có persistent disk**. Filesystem tạm thời có thể xóa dữ liệu sau mỗi lần deploy/restart.
 - Nếu chạy nhiều instance, dùng database và session store dùng chung trước khi mở rộng.
 - API `GET /api/profile` là public. Chỉ admin endpoints mới yêu cầu đăng nhập và CSRF token.
 - Ảnh mặc định được tải từ GitHub Pages của repo Profile tĩnh. Đổi `photos.directory` và `photos.files` trong dữ liệu nếu chuyển ảnh đi nơi khác.
+
+### Kiểm tra lỗi backend
+
+| Hiện tượng | Cách kiểm tra |
+| --- | --- |
+| Không tải được hồ sơ | Mở `/api/health` và `/api/profile`; xem log máy chủ; kiểm tra JSON hợp lệ và quyền đọc. |
+| Không đăng nhập / cookie không lưu | Kiểm tra đúng `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `PUBLIC_ORIGIN` và HTTPS reverse proxy. |
+| Lưu thất bại | Kiểm tra thông báo admin, quyền ghi `DATA_DIR`, dung lượng đĩa. |
+| Mất dữ liệu sau deploy | Kiểm tra disk bền vững, đường dẫn `DATA_DIR` và sao lưu. |
+
+Chạy `npm test` để kiểm tra health, session, CSRF, dữ liệu sai, ghi hồ sơ, đồng thời và đăng xuất. Docker: `docker build -t profile-fullstack .`; cấu hình secret qua biến môi trường hoặc `--env-file .env` khi chạy. Docker image không kèm `.env` hay session cục bộ.
 
 ## 6. Nếu lỡ lộ thông tin bí mật
 
@@ -244,9 +263,9 @@ Everything in `data/profile.json` is public because the API returns the file. Fr
 
 ### Edit profile and deploy
 
-Use `/admin.html` to edit the identity, projects in progress, collaboration plans, and contacts, then choose **Save changes**. Data is validated and written to `data/profile.json`. Projects in progress are separate from early ideas and collaboration plans.
+Use `/admin.html` to edit the identity, HTTPS portrait URLs, projects in progress, collaboration plans, and contacts, then choose **Save changes**. Data is validated and written to `data/profile.json`. Projects in progress are separate from early ideas and collaboration plans.
 
-GitHub Pages cannot run Express. Deploy this repository to a Node.js host with Node 20+, HTTPS, and a persistent disk. Set `NODE_ENV=production`, the exact HTTPS `PUBLIC_ORIGIN` without a trailing slash, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and a stable random `SESSION_SECRET` (at least 32 characters). Set the host-provided `PORT` if required. Store `data/profile.json` and `data/sessions/` on persistent storage. File-backed profile and sessions are designed for a single instance; use a shared database/session store before scaling horizontally.
+GitHub Pages cannot run Express. Deploy this repository to a Node.js host with Node 20+, HTTPS, and a persistent disk. Set `NODE_ENV=production`, the exact HTTPS `PUBLIC_ORIGIN` without a trailing slash, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and a stable random `SESSION_SECRET` (at least 32 characters). Set the host-provided `PORT` if required. Set `DATA_DIR` to a writable persistent disk outside the application directory. The seed profile is used until the first save; migrate existing profile data before switching directories. Production requires an HTTPS origin, a unique admin password of at least 12 characters and a session secret of at least 32 characters. Run `npm test` to verify API authentication, validation, persistence and logout. CI exercises the browser at mobile, tablet and desktop widths. File-backed profile and sessions are designed for a single instance; use a shared database/session store before scaling horizontally.
 
 ### If a secret is exposed
 

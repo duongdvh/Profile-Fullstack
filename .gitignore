@@ -7,3 +7,4 @@ data/profile.json.tmp
 *.log
 npm-debug.log*
 .DS_Store
+data/profile.json.*.tmp

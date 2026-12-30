@@ -18,7 +18,8 @@
       footerLine: "HACKATO · Freelancer AI × Web"
     },
     photos: {
-      directory: "./images/",
+      directory: "https://duongdvh.github.io/Profile/images/",
+      files: ["picture.jpg", "picture1.jpg", "picture3.jpg"],
       prefix: "picture",
       extension: "jpg",
       maxNumber: 50,
@@ -140,11 +141,17 @@
   async function loadProfileData() {
     if (!PROFILE_API_URL) return PROFILE_DATA;
     try {
-      const response = await fetch(PROFILE_API_URL, { headers: { Accept: "application/json" } });
+      const response = await fetch(PROFILE_API_URL, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new Error("Profile API returned " + response.status);
-      return mergeData(PROFILE_DATA, await response.json());
+      const data = await response.json();
+      if (!data?.person?.firstName || !Array.isArray(data.projects)) throw new Error("Invalid profile");
+      return mergeData(PROFILE_DATA, data);
     } catch (error) {
-      console.warn("Using local profile data because the API could not be loaded.", error);
+      console.warn("Profile API unavailable.", error);
+      const status = document.querySelector("#profile-status");
+      status.hidden = false;
+      status.textContent = "Không kết nối được máy chủ. Đang hiển thị hồ sơ dự phòng. Tải lại trang để thử lại.";
+
       return PROFILE_DATA;
     }
   }
@@ -178,19 +185,16 @@
 
   function renderCards(container, items, type) {
     if (!container) return;
-    const cards = items.map((item, index) => {
+    const cards = items.map(item => {
       const card = element("article", type === "skill" ? "skill-card" : "card");
       if (type === "skill") {
-        card.append(element("span", "skill-icon", item.icon));
+
         const content = element("div");
         content.append(element("h3", "", item.title), element("p", "", item.description));
-        card.append(content, element("span", "skill-state", item.state));
+        card.append(content);
         return card;
       }
-      card.append(element("span", "number", item.code));
-      const arrow = element("span", "arrow", "↗");
-      arrow.setAttribute("aria-hidden", "true");
-      card.append(arrow, element("h3", "", item.title), element("p", "", item.description));
+      card.append(element("h3", "", item.title), element("p", "", item.description));
       return card;
     });
     container.replaceChildren(...cards);
@@ -280,20 +284,20 @@
     document.title = fullName + " · AI × Web";
     setText("#hero-name-first", data.person.firstName);
     setText("#hero-name-last", data.person.displayName + ".");
-    setText("#header-role", data.person.role);
-    setText("#hero-eyebrow", data.person.eyebrow);
+    setText("#hero-eyebrow", data.person.role + " · " + data.person.eyebrow);
+
     setText("#hero-summary", data.person.heroSummary);
     setText("#identity-handle", data.person.aliasHandle);
     const banner = document.querySelector("#identity-banner");
     if (banner) banner.setAttribute("aria-label", fullName + ", " + data.person.aliases.join(", ") + ", biệt danh " + data.person.aliasHandle);
     document.querySelectorAll("[data-identity-rotation]").forEach(node => {
       node.dataset.identityRotation = data.person.aliases.join("|");
-      node.textContent = data.person.aliases[0];
+      node.textContent = data.person.aliases.filter(Boolean).join(" / ") || fullName;
     });
     renderChips(document.querySelector("#hero-chips"), data.person.heroChips);
     const portrait = document.querySelector("#portrait");
     if (portrait) portrait.alt = data.person.imageAlt;
-    setText("#about-heading", data.biographyHeading);
+    setText("#about-heading", "Chào bạn, mình là " + data.person.displayName);
     setText("#about-subtitle", data.person.aboutSubtitle);
     setText("#about-summary", data.person.about);
     setText("#focus-summary", data.focusIntro);
@@ -309,22 +313,6 @@
     renderPartners(document.querySelector("#partner-cards"), data.collaboration);
     renderContacts(document.querySelector("#contact-links"), data.contacts);
     setText("#footer-copy", "© " + new Date().getFullYear() + " " + fullName + " · " + data.person.footerLine);
-  }
-
-  function setupIdentityRotation(data) {
-    const targets = [...document.querySelectorAll("[data-identity-rotation]")];
-    if (reducedMotion || targets.length < 1) return;
-    let index = 0;
-    window.setInterval(() => {
-      if (document.hidden) return;
-      index = (index + 1) % data.person.aliases.length;
-      targets.forEach(target => {
-        target.classList.remove("is-changing");
-        void target.offsetWidth;
-        target.textContent = data.person.aliases[index];
-        target.classList.add("is-changing");
-      });
-    }, 2600);
   }
 
   async function discoverPhotoPaths(settings) {
@@ -370,7 +358,7 @@
       if (stored !== null) previous = Number(stored);
     } catch (_) {}
     const choices = photoPaths.map((_, index) => index).filter(index => index !== previous);
-    let activePhoto = choices[Math.floor(Math.random() * choices.length)];
+    let activePhoto = choices[Math.floor(Math.random() * choices.length)] ?? 0;
     let activeRequest = 0;
 
     function showPhoto(index, animate) {
@@ -404,7 +392,7 @@
     portrait.closest(".portrait-card")?.addEventListener("click", () => showPhoto(activePhoto + 1, true));
 
     const pauseButton = document.getElementById("pause-photos");
-    let paused = reducedMotion;
+    let paused = true;
     let photoTimer = null;
     function updatePauseButton() {
       if (!pauseButton) return;
@@ -415,10 +403,12 @@
     }
     function startCarousel() {
       if (photoTimer) window.clearInterval(photoTimer);
-      if (!paused && !document.hidden) photoTimer = window.setInterval(() => showPhoto(activePhoto + 1, true), settings.intervalMs);
+      if (!paused && !document.hidden && photoPaths.length > 1) photoTimer = window.setInterval(() => showPhoto(activePhoto + 1, true), settings.intervalMs);
     }
     updatePauseButton();
     startCarousel();
+    if (photoPaths.length < 2) document.querySelectorAll(".photo-controls button, .portrait-card").forEach(button => button.disabled = true);
+    portrait.closest(".portrait-area")?.addEventListener("focusin", () => { paused = true; updatePauseButton(); startCarousel(); });
     pauseButton?.addEventListener("click", () => {
       paused = !paused;
       updatePauseButton();
@@ -447,85 +437,14 @@
     });
   }
 
-  function setupScrollEffects() {
-    const progress = document.getElementById("scroll-progress");
-    const backTop = document.getElementById("back-top");
-    if (!progress || !backTop) return;
-    let scheduled = false;
-    function updateScroll() {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      progress.style.transform = "scaleX(" + (max > 0 ? window.scrollY / max : 0) + ")";
-      backTop.classList.toggle("visible", window.scrollY > 480);
-      scheduled = false;
-    }
-    window.addEventListener("scroll", () => {
-      if (!scheduled) {
-        scheduled = true;
-        window.requestAnimationFrame(updateScroll);
-      }
-    }, { passive: true });
-    updateScroll();
-    backTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" }));
-  }
-
-  function setupRevealAndSectionNav() {
-    const nav = document.getElementById("site-nav");
-    if (!("IntersectionObserver" in window)) {
-      document.querySelectorAll(".reveal").forEach(section => section.classList.add("visible"));
-      return;
-    }
-    const revealObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: .12 });
-    document.querySelectorAll(".reveal").forEach(section => revealObserver.observe(section));
-
-    const sectionLinks = [...(nav?.querySelectorAll("a") || [])];
-    const sectionObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        sectionLinks.forEach(link => {
-          if (link.hash === "#" + entry.target.id) link.setAttribute("aria-current", "location");
-          else link.removeAttribute("aria-current");
-        });
-      });
-    }, { rootMargin: "-25% 0px -65% 0px" });
-    sectionLinks.forEach(link => {
-      const section = document.querySelector(link.hash);
-      if (section) sectionObserver.observe(section);
-    });
-  }
-
-  function startQuoteRotation(data) {
-    const quote = document.getElementById("ai-quote");
-    if (!quote || reducedMotion || data.quotes.items.length < 2) return;
-    let index = 0;
-    window.setInterval(() => {
-      if (document.hidden) return;
-      index = (index + 1) % data.quotes.items.length;
-      quote.classList.add("quote-changing");
-      window.setTimeout(() => {
-        quote.textContent = data.quotes.items[index];
-        quote.classList.remove("quote-changing");
-      }, 180);
-    }, data.quotes.intervalMs);
-  }
-
   async function initialize() {
-    document.documentElement.classList.add("js-ready");
+
     const profileData = await loadProfileData();
     renderProfile(profileData);
-    setupNavigation();
-    setupScrollEffects();
-    setupRevealAndSectionNav();
-    setupIdentityRotation(profileData);
-    startQuoteRotation(profileData);
+    // Only the portrait carousel moves, and only after explicit opt-in.
     setupPhotoCarousel(profileData.photos).catch(error => console.error("Could not start photo carousel.", error));
   }
 
-  initialize();
+  setupNavigation();
+  initialize().catch(error => { console.error(error); const status = document.querySelector("#profile-status"); status.hidden = false; status.textContent = "Không thể hiển thị đầy đủ hồ sơ. Vui lòng tải lại trang."; });
 })();

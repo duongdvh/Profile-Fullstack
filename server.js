@@ -12,20 +12,26 @@ import { fileURLToPath } from "node:url";
 const root = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const dataDir = path.join(root, "data");
+const dataDir = path.resolve(process.env.DATA_DIR || path.join(root, "data"));
 const profilePath = path.join(dataDir, "profile.json");
 const FileStore = FileStoreFactory(session);
 const production = process.env.NODE_ENV === "production";
 const secret = process.env.SESSION_SECRET || crypto.randomBytes(48).toString("hex");
-if (production && !process.env.SESSION_SECRET) throw new Error("SESSION_SECRET is required in production.");
+if (production) {
+  if (!process.env.SESSION_SECRET || secret.length < 32 || secret.startsWith("replace-with-")) throw new Error("Set SESSION_SECRET to a random value with at least 32 characters.");
+  if (!process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD.length < 12 || process.env.ADMIN_PASSWORD.startsWith("change-this-")) throw new Error("Set a unique ADMIN_PASSWORD with at least 12 characters.");
+  const origin = new URL(process.env.PUBLIC_ORIGIN || "invalid");
+  if (origin.protocol !== "https:" || origin.origin !== process.env.PUBLIC_ORIGIN) throw new Error("PUBLIC_ORIGIN must be the exact HTTPS origin.");
+}
 if (!process.env.SESSION_SECRET) console.warn("Using a temporary development session secret.");
 app.disable("x-powered-by");
 if (production) app.set("trust proxy", 1);
 app.use(helmet({ contentSecurityPolicy: { directives: {
   defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'"],
-  imgSrc: ["'self'", "https://duongdvh.github.io", "data:"], connectSrc: ["'self'"],
-  objectSrc: ["'none'"], baseUri: ["'self'"], formAction: ["'self'"], frameAncestors: ["'none'"]
+  imgSrc: ["'self'", "https:", "data:"], connectSrc: ["'self'"],
+  objectSrc: ["'none'"], baseUri: ["'self'"], formAction: ["'self'"], frameAncestors: ["'none'"], upgradeInsecureRequests: production ? [] : null
 }}}));
+app.use("/api", (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
 app.use(express.json({ limit: "256kb", strict: true }));
 app.use(session({
   name: "profile.sid", secret,
@@ -62,20 +68,20 @@ function text(value, label, max = 500) {
   return result;
 }
 function url(value, label, optional = true) {
-  if (!value) { if (optional) return ""; throw new Error(label + " không được để trống."); }
+  if (value === undefined || value === null || value === "") { if (optional) return ""; throw new Error(label + " không được để trống."); }
   const input = text(value, label, 500);
   if (/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(input)) return input;
   let parsed;
   try { parsed = new URL(input); } catch { throw new Error(label + " phải là URL hợp lệ."); }
-  if (!["http:", "https:"].includes(parsed.protocol)) throw new Error(label + " chỉ hỗ trợ HTTP/HTTPS.");
+  if (parsed.username || parsed.password || !["http:", "https:"].includes(parsed.protocol)) throw new Error(label + " chỉ hỗ trợ HTTP/HTTPS.");
   return parsed.toString();
 }
 function list(value, label, mapper, max = 30) {
   if (!Array.isArray(value) || value.length > max) throw new Error(label + " phải có tối đa " + max + " mục.");
-  return value.map((item, i) => mapper(item || {}, label + " " + (i + 1)));
+  return value.map((item, i) => mapper(item, label + " " + (i + 1)));
 }
 function validate(body) {
-  if (!body || typeof body !== "object") throw new Error("Dữ liệu không hợp lệ.");
+  if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Dữ liệu không hợp lệ.");
   const p = body.person || {}, photos = body.photos || {};
   const person = {
     firstName: text(p.firstName, "Tên", 80), displayName: text(p.displayName, "Tên hiển thị", 80),
@@ -86,34 +92,42 @@ function validate(body) {
     about: text(p.about, "Giới thiệu", 1200), aboutSubtitle: text(p.aboutSubtitle, "Dòng phụ", 240),
     imageAlt: text(p.imageAlt, "Mô tả ảnh", 180), footerLine: text(p.footerLine, "Chân trang", 160)
   };
-  const item = (x, f) => ({
-    id: text(x.id || "", f + " ID", 80), name: text(x.name, f + " tên", 120),
+  const item = (x, f) => {
+    if (!x || typeof x !== "object" || Array.isArray(x)) throw new Error(f + " không hợp lệ.");
+    return ({
+    id: text(x.id || crypto.randomUUID(), f + " ID", 80), name: text(x.name, f + " tên", 120),
     status: text(x.status || "", f + " trạng thái", 120), goal: text(x.goal, f + " mục tiêu", 1200),
     websiteUrl: url(x.websiteUrl, f + " website"), repoUrl: url(x.repoUrl, f + " repository")
-  });
+  }); };
   const projects = list(body.projects || [], "Dự án", item, 40);
   const upcomingPlans = list(body.upcomingPlans || [], "Kế hoạch", item, 40);
-  const contacts = list(body.contacts || [], "Liên hệ", (x, f) => x.type === "alias"
+  const contacts = list(body.contacts || [], "Liên hệ", (x, f) => {
+    if (!x || !["alias", "link"].includes(x.type)) throw new Error(f + " có loại không hợp lệ.");
+    return x.type === "alias"
     ? { type: "alias", label: text(x.label, f + " nhãn", 80), value: text(x.value, f + " giá trị", 120) }
-    : { type: "link", label: text(x.label, f + " nhãn", 100), href: url(x.href, f + " URL", false) }, 16);
+    : { type: "link", label: text(x.label, f + " nhãn", 100), href: url(x.href, f + " URL", false) }; }, 16);
   const directory = url(photos.directory, "Thư mục ảnh", false);
-  if (!directory.endsWith("/")) throw new Error("Thư mục ảnh phải kết thúc bằng /.");
+  if (new URL(directory).protocol !== "https:" || !directory.endsWith("/") || new URL(directory).search || new URL(directory).hash) throw new Error("Thư mục ảnh phải dùng HTTPS và kết thúc bằng /, không kèm query/hash.");
   const files = list(photos.files || [], "Ảnh", (x, f) => {
     const name = text(x, f, 100);
     if (!/^[a-zA-Z0-9_.-]+\.(jpg|jpeg|png|webp|avif)$/i.test(name)) throw new Error(f + " có tên tệp không hợp lệ.");
     return name;
   }, 50);
+  if (files.length === 0) throw new Error("Cần ít nhất một tên ảnh.");
+  if (!person.firstName || !person.displayName) throw new Error("Tên và tên hiển thị không được bỏ trống.");
   return { person, photos: { directory, prefix: text(photos.prefix || "picture", "Tiền tố ảnh", 40), extension: text(photos.extension || "jpg", "Định dạng ảnh", 10), files, maxNumber: 50, batchSize: 6, missingLimit: 6, intervalMs: 5200 }, projects, upcomingPlans, contacts };
 }
 async function readProfile() {
   try { return JSON.parse(await fs.readFile(profilePath, "utf8")); }
-  catch (error) { if (error.code === "ENOENT") return { person: {}, photos: {}, projects: [], upcomingPlans: [], contacts: [] }; throw error; }
+  catch (error) { if (error.code === "ENOENT" && dataDir !== path.join(root, "data")) return JSON.parse(await fs.readFile(path.join(root, "data", "profile.json"), "utf8")); throw error; }
 }
 async function writeProfile(data) {
   await fs.mkdir(dataDir, { recursive: true });
-  const temp = profilePath + ".tmp";
-  await fs.writeFile(temp, JSON.stringify(data, null, 2) + "\n", { mode: 0o600 });
-  await fs.rename(temp, profilePath);
+  const temp = profilePath + "." + crypto.randomUUID() + ".tmp";
+  try {
+    await fs.writeFile(temp, JSON.stringify(data, null, 2) + "\n", { mode: 0o600, flag: "wx" });
+    await fs.rename(temp, profilePath);
+  } finally { await fs.rm(temp, { force: true }); }
 }
 app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
 app.get("/api/profile", async (_req, res, next) => {
@@ -144,13 +158,16 @@ app.get("/api/admin/profile", authenticated, async (_req, res, next) => {
   try { res.set("Cache-Control", "no-store"); res.json(await readProfile()); } catch (e) { next(e); }
 });
 app.put("/api/admin/profile", originGuard, jsonOnly, authenticated, csrf, async (req, res, next) => {
-  try { const result = validate(req.body); await writeProfile(result); res.set("Cache-Control", "no-store"); res.json({ saved: true, profile: result }); }
-  catch (error) { if (error instanceof Error) return res.status(400).json({ error: error.message }); next(error); }
+  let result;
+  try { result = validate(req.body); } catch (error) { return res.status(400).json({ error: error.message }); }
+  try { await writeProfile(result); res.json({ saved: true, profile: result }); }
+  catch (error) { next(error); }
 });
+app.use("/api", (_req, res) => res.status(404).json({ error: "Không tìm thấy API." }));
 app.use(express.static(path.join(root, "public"), { extensions: ["html"], maxAge: production ? "1h" : 0 }));
 app.use((error, _req, res, _next) => {
   console.error("Request failed:", error.message);
   res.status(error.status || 500).json({ error: error.status && error.status < 500 ? error.message : "Máy chủ gặp lỗi. Vui lòng thử lại." });
 });
 await fs.mkdir(dataDir, { recursive: true });
-app.listen(port, () => console.log("Profile Fullstack listening on port " + port));
+const server = app.listen(port, () => console.log("Profile Fullstack listening on port " + server.address().port));
