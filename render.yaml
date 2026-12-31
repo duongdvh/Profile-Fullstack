@@ -1,0 +1,22 @@
+# Free instances discard local admin edits and sessions on sleep/restart.
+# Keep permanent portfolio changes in data/profile.json in Git.
+services:
+  - type: web
+    name: duongdvh-profile
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: 'PUBLIC_ORIGIN="${RENDER_EXTERNAL_URL%/}" npm start'
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        generateValue: true
