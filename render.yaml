@@ -2,7 +2,7 @@
 # Keep permanent portfolio changes in data/profile.json in Git.
 services:
   - type: web
-    name: duongdvh-profile
+    name: duongd
     runtime: node
     region: singapore
     plan: free
