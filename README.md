@@ -65,6 +65,10 @@ Mở website, vào `/admin.html` để chỉnh profile khi đã đăng nhập. C
 
 `.env`: `HOST`, `PORT`, `NODE_ENV`, `PUBLIC_ORIGIN` (HTTPS chính xác khi production), `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `DATA_DIR` tùy chọn. Tạo secret: `node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"`. Không dùng giá trị mẫu hay commit `.env`. Dockerfile và `render.yaml` có sẵn; dùng lưu trữ bền cho data/session, HTTPS reverse proxy khi public.
 
+Lượt truy cập hôm nay tính theo giờ Việt Nam. Máy chủ tạo số nền ngẫu nhiên từ 20 đến 100 rồi cộng một lượt cho mỗi trình duyệt trong ngày. Mã ngẫu nhiên trong bộ nhớ trình duyệt giúp tránh đếm lại khi tải lại trang. Tệp daily-visits.json nằm trong DATA_DIR. Để giữ số lượt qua lần khởi động lại, triển khai một tiến trình với thư mục dữ liệu bền vững.
+
+Danh sách dự án mặc định nằm trong data/profile.json và khớp với bản Profile tĩnh. Nếu từng lưu hồ sơ qua trang quản trị vào DATA_DIR riêng, hồ sơ đã lưu vẫn được ưu tiên.
+
 ## Cấu trúc thư mục
 
 - `server.js`

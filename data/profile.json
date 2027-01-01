@@ -37,20 +37,55 @@
   },
   "projects": [
     {
+      "id": "loto-tet",
+      "name": "Lô Tô Tết",
+      "status": "Game web · Rust",
+      "goal": "Lô tô nhiều người chơi trên trình duyệt, có mã mời vào phòng, chủ xị điều hành ván và đồng bộ kết quả qua WebSocket.",
+      "repoUrl": "https://github.com/duongdvh/Loto-tet"
+    },
+    {
+      "id": "neon-drift",
+      "name": "Neon Drift",
+      "status": "Game web · Arcade",
+      "goal": "Game bắn tàu không gian có chiến dịch, chế độ cày xu HA và nhiều người chơi theo thời gian thực.",
+      "repoUrl": "https://github.com/duongdvh/neon-drift"
+    },
+    {
+      "id": "hd-smooth-prm",
+      "name": "Smooth PRM",
+      "status": "Desktop · Windows",
+      "goal": "Tùy biến thanh tác vụ, menu Start và Alt+Tab, tích hợp lịch âm và VietQR. Dương phát triển tiếp từ Smooth của fursonek và Smooth Pro của 100dayvibecoding.",
+      "repoUrl": "https://github.com/duongdvh/HD-Smooth-PRM"
+    },
+    {
+      "id": "gon",
+      "name": "Gọn",
+      "status": "Web · Tiện ích",
+      "goal": "Ghép, tách và chuyển đổi PDF, nén ảnh, tạo mã QR và soạn prompt ngay trên trình duyệt.",
+      "websiteUrl": "https://duongdvh.github.io/Gon/",
+      "repoUrl": "https://github.com/duongdvh/Gon"
+    },
+    {
+      "id": "creator-auto-studio",
+      "name": "Creator Auto Studio",
+      "status": "Desktop · Video",
+      "goal": "Ứng dụng Windows hỗ trợ soạn nội dung bằng AI, dựng video dọc có phụ đề trên máy và chuẩn bị lịch đăng.",
+      "repoUrl": "https://github.com/duongdvh/Creator-Auto-Studio"
+    },
+    {
       "id": "skillloop",
       "name": "SkillLoop",
-      "status": "Đang phát triển",
-      "goal": "Nền tảng cộng đồng học tập với lộ trình kỹ năng, kế hoạch có AI hỗ trợ, dự án và nhóm học cùng nhau.",
+      "status": "Web · Học kỹ năng",
+      "goal": "Chia mục tiêu học thành lộ trình và bài tập, theo dõi tiến độ, thử AI Coach và chia sẻ dự án.",
       "websiteUrl": "https://duongdvh.github.io/SkillLoop/",
       "repoUrl": "https://github.com/duongdvh/SkillLoop"
     },
     {
-      "id": "gon",
-      "name": "Gọn (Gon)",
-      "status": "Có website",
-      "goal": "Bộ công cụ ưu tiên riêng tư trên trình duyệt: PDF, ảnh, văn bản, JSON, mã QR, mật khẩu và nén ảnh.",
-      "websiteUrl": "https://duongdvh.github.io/Gon/",
-      "repoUrl": "https://github.com/duongdvh/Gon"
+      "id": "profile-fullstack",
+      "name": "Profile Fullstack",
+      "status": "Web · Node.js",
+      "goal": "Portfolio có API Express và trang quản trị để cập nhật nội dung, hỗ trợ truy cập qua mạng LAN.",
+      "repoUrl": "https://github.com/duongdvh/Profile-Fullstack"
     },
     {
       "id": "gon-kit",
@@ -60,25 +95,11 @@
       "repoUrl": "https://github.com/duongdvh/gon-kit"
     },
     {
-      "id": "creator-auto-studio",
-      "name": "Creator-Auto-Studio",
-      "status": "Mã nguồn mở",
-      "goal": "Studio chạy trên Windows hỗ trợ tạo video ngắn, AI skills, BYOK và quy trình đăng tải đa nền tảng có kiểm soát.",
-      "repoUrl": "https://github.com/duongdvh/Creator-Auto-Studio"
-    },
-    {
       "id": "pc-master",
       "name": "PC-MASTER",
       "status": "Có bản phát hành",
       "goal": "Bộ tiện ích Windows tiếng Việt hỗ trợ quản lý ứng dụng, lên lịch tác vụ, giám sát và bảo trì máy tính.",
       "repoUrl": "https://github.com/duongdvh/PC-MASTER"
-    },
-    {
-      "id": "profile-fullstack",
-      "name": "Profile-Fullstack",
-      "status": "Fullstack · Node.js",
-      "goal": "Website hồ sơ cá nhân có Express API, trang quản trị riêng, quản lý dữ liệu, kiểm thử CI và hỗ trợ truy cập LAN.",
-      "repoUrl": "https://github.com/duongdvh/Profile-Fullstack"
     }
   ],
   "upcomingPlans": [

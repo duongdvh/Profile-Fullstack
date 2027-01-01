@@ -60,46 +60,64 @@
       { title: "03 · Hoàn thiện rồi chia sẻ", description: "Ưu tiên trải nghiệm dễ hiểu, hữu ích." }
     ],
     projects: [
-          {
-                "name": "SkillLoop",
-                "status": "Đang phát triển",
-                "goal": "Nền tảng cộng đồng học tập với lộ trình kỹ năng, kế hoạch có AI hỗ trợ, dự án và nhóm học cùng nhau.",
-                "websiteUrl": "https://duongdvh.github.io/SkillLoop/",
-                "repoUrl": "https://github.com/duongdvh/SkillLoop"
-          },
-          {
-                "name": "Gọn (Gon)",
-                "status": "Có website",
-                "goal": "Bộ công cụ ưu tiên riêng tư trên trình duyệt: PDF, ảnh, văn bản, JSON, mã QR, mật khẩu và nén ảnh.",
-                "websiteUrl": "https://duongdvh.github.io/Gon/",
-                "repoUrl": "https://github.com/duongdvh/Gon"
-          },
-          {
-                "name": "gon-kit",
-                "status": "Mã nguồn mở",
-                "goal": "Bộ công cụ local-first kiểm tra biến môi trường: TypeScript SDK, Node.js CLI và FastAPI; có quy trình phát hành npm/Docker.",
-                "repoUrl": "https://github.com/duongdvh/gon-kit"
-          },
-          {
-                "name": "Creator-Auto-Studio",
-                "status": "Mã nguồn mở",
-                "goal": "Studio chạy trên Windows hỗ trợ tạo video ngắn, AI skills, BYOK và quy trình đăng tải đa nền tảng có kiểm soát.",
-                "repoUrl": "https://github.com/duongdvh/Creator-Auto-Studio"
-          },
-          {
-                "name": "PC-MASTER",
-                "status": "Có bản phát hành",
-                "goal": "Bộ tiện ích Windows tiếng Việt hỗ trợ quản lý ứng dụng, lên lịch tác vụ, giám sát và bảo trì máy tính.",
-                "repoUrl": "https://github.com/duongdvh/PC-MASTER"
-          },
-          {
-                "name": "Profile-Fullstack",
-                "status": "Fullstack · Node.js",
-                "goal": "Website hồ sơ cá nhân có Express API, trang quản trị riêng, quản lý dữ liệu, kiểm thử CI và hỗ trợ truy cập LAN.",
-                "repoUrl": "https://github.com/duongdvh/Profile-Fullstack"
-          }
+      {
+        "name": "Lô Tô Tết",
+        "status": "Game web · Rust",
+        "goal": "Lô tô nhiều người chơi trên trình duyệt, có mã mời vào phòng, chủ xị điều hành ván và đồng bộ kết quả qua WebSocket.",
+        "repoUrl": "https://github.com/duongdvh/Loto-tet"
+      },
+      {
+        "name": "Neon Drift",
+        "status": "Game web · Arcade",
+        "goal": "Game bắn tàu không gian có chiến dịch, chế độ cày xu HA và nhiều người chơi theo thời gian thực.",
+        "repoUrl": "https://github.com/duongdvh/neon-drift"
+      },
+      {
+        "name": "Smooth PRM",
+        "status": "Desktop · Windows",
+        "goal": "Tùy biến thanh tác vụ, menu Start và Alt+Tab, tích hợp lịch âm và VietQR. Dương phát triển tiếp từ Smooth của fursonek và Smooth Pro của 100dayvibecoding.",
+        "repoUrl": "https://github.com/duongdvh/HD-Smooth-PRM"
+      },
+      {
+        "name": "Gọn",
+        "status": "Web · Tiện ích",
+        "goal": "Ghép, tách và chuyển đổi PDF, nén ảnh, tạo mã QR và soạn prompt ngay trên trình duyệt.",
+        "websiteUrl": "https://duongdvh.github.io/Gon/",
+        "repoUrl": "https://github.com/duongdvh/Gon"
+      },
+      {
+        "name": "Creator Auto Studio",
+        "status": "Desktop · Video",
+        "goal": "Ứng dụng Windows hỗ trợ soạn nội dung bằng AI, dựng video dọc có phụ đề trên máy và chuẩn bị lịch đăng.",
+        "repoUrl": "https://github.com/duongdvh/Creator-Auto-Studio"
+      },
+      {
+        "name": "SkillLoop",
+        "status": "Web · Học kỹ năng",
+        "goal": "Chia mục tiêu học thành lộ trình và bài tập, theo dõi tiến độ, thử AI Coach và chia sẻ dự án.",
+        "websiteUrl": "https://duongdvh.github.io/SkillLoop/",
+        "repoUrl": "https://github.com/duongdvh/SkillLoop"
+      },
+      {
+        "name": "Profile Fullstack",
+        "status": "Web · Node.js",
+        "goal": "Portfolio có API Express và trang quản trị để cập nhật nội dung, hỗ trợ truy cập qua mạng LAN.",
+        "repoUrl": "https://github.com/duongdvh/Profile-Fullstack"
+      },
+      {
+        "name": "gon-kit",
+        "status": "Mã nguồn mở",
+        "goal": "Bộ công cụ local-first kiểm tra biến môi trường: TypeScript SDK, Node.js CLI và FastAPI; có quy trình phát hành npm/Docker.",
+        "repoUrl": "https://github.com/duongdvh/gon-kit"
+      },
+      {
+        "name": "PC-MASTER",
+        "status": "Có bản phát hành",
+        "goal": "Bộ tiện ích Windows tiếng Việt hỗ trợ quản lý ứng dụng, lên lịch tác vụ, giám sát và bảo trì máy tính.",
+        "repoUrl": "https://github.com/duongdvh/PC-MASTER"
+      }
     ],
-        upcomingPlans: [
+    upcomingPlans: [
       {
         name: "Video & nội dung cùng AI",
         status: "Ý tưởng mở · tìm cộng sự",
@@ -246,7 +264,7 @@
       if (project.repoUrl) links.append(externalLink("Mã nguồn ↗", project.repoUrl));
       if (links.childElementCount) nameCell.append(links);
       const goalCell = element("td", "project-goal-cell", project.goal);
-      goalCell.dataset.label = "Mục tiêu hướng đến";
+      goalCell.dataset.label = "Giới thiệu dự án";
       row.append(nameCell, goalCell);
       return row;
     }));
@@ -462,7 +480,43 @@
     });
   }
 
+  async function showDailyVisits() {
+    if (document.visibilityState !== "visible") {
+      document.addEventListener("visibilitychange", showDailyVisits, {once: true});
+      return;
+    }
+
+    const day = new Intl.DateTimeFormat("en-CA", {timeZone: "Asia/Ho_Chi_Minh"}).format(new Date());
+    const storageKey = "profile-daily-visitor";
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    let visitor = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+    try {
+      const previous = localStorage.getItem(storageKey);
+      const previousId = previous?.startsWith(day + ":") ? previous.slice(day.length + 1) : "";
+      if (/^[0-9a-f]{32}$/.test(previousId)) visitor = previousId;
+      else localStorage.setItem(storageKey, day + ":" + visitor);
+    } catch {
+      // Without browser storage the visit still counts for this page load.
+    }
+
+    try {
+      const response = await fetch("/api/visits/today", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({visitor}),
+        signal: AbortSignal.timeout(5000)
+      });
+      if (!response.ok) throw new Error("Visits API returned " + response.status);
+      const {total} = await response.json();
+      if (!Number.isSafeInteger(total) || total < 20) throw new Error("Invalid visit total");
+      setText("#visits-today", new Intl.NumberFormat("vi-VN").format(total));
+    } catch {
+      setText("#visits-today", "Chưa có dữ liệu");
+    }
+  }
+
   async function initialize() {
+    void showDailyVisits();
     // Show local content immediately rather than blocking the first render on the API.
     renderProfile(PROFILE_DATA);
     const profileData = await loadProfileData();

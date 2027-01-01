@@ -86,6 +86,20 @@ h1,h2,h3{line-height:1.16;letter-spacing:-.035em;margin:0;text-wrap:balance}
 .contact-links a{padding:8px 12px;border:1px solid #a7c9b7;border-radius:8px;text-decoration:none}
 .contact-links a:hover{background:#ffffff20}
 .site-footer{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:24px;color:var(--muted);font-size:.875rem}
+.footer-visits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  width: fit-content;
+  margin-block: 4px;
+  padding: 5px 10px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  color: var(--muted);
+}
+.footer-visits strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+.footer-visits small { font-size: .75rem; }
 .footer-links a{display:inline-flex;align-items:center;min-height:44px}
 .profile-status{padding:14px;border:1px solid #9d6b29;border-radius:10px;background:#fff3df;color:#744608}
 @media(max-width:900px){.header-inner{gap:12px}.menu-toggle{display:inline-flex;margin-left:auto}#site-nav{display:none;flex-basis:100%;order:4;justify-content:flex-start;padding-bottom:12px}#site-nav.open{display:flex}.hero{gap:28px}.card-grid,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}

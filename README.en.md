@@ -65,6 +65,10 @@ Open the site, use `/admin.html` to edit the profile after sign-in. Alternativel
 
 `.env`: `HOST`, `PORT`, `NODE_ENV`, `PUBLIC_ORIGIN` (exact HTTPS origin in production), `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `SESSION_SECRET`, optional `DATA_DIR`. Generate secret: `node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"`. Never use example values or commit `.env`. Dockerfile and `render.yaml` exist; use persistent data/session storage and HTTPS reverse proxy publicly.
 
+The daily visit display uses Vietnam time. The server starts with a random baseline of 20–100 and adds one visit per browser for the day. A random ID in browser storage avoids recounting reloads. The daily-visits.json file lives in DATA_DIR. Run one server process with persistent storage to keep the count across restarts.
+
+The default featured projects in data/profile.json match the static Profile site. If an admin previously saved a profile to a separate DATA_DIR, that saved profile still takes precedence.
+
 ## Directory structure
 
 - `server.js`

@@ -41,6 +41,29 @@ test("API health, authentication, validation, persistence and logout", {timeout:
   assert.equal((await call("/api/admin/profile")).response.status,401);
   assert.equal((await call("/api/nope")).response.status,404);
   assert.deepEqual((await call("/api/ready")).body,{status:"ready"});
+  const countVisit = (visitor, origin = base) =>
+    call("/api/visits/today", {method: "POST", body: {visitor}, origin});
+  const visitor = "a".repeat(32);
+  assert.equal((await countVisit("invalid")).response.status, 400);
+  assert.equal((await countVisit(visitor, "https://foreign.example")).response.status, 403);
+  const first = await countVisit(visitor);
+  assert.equal(first.response.status, 200);
+  assert.equal(first.response.headers.get("cache-control"), "no-store");
+  assert.equal(first.body.day, new Intl.DateTimeFormat("en-CA", {timeZone: "Asia/Ho_Chi_Minh"}).format(new Date()));
+  assert.ok(first.body.total >= 21 && first.body.total <= 101);
+  assert.deepEqual((await countVisit(visitor)).body, first.body);
+  const visits = await Promise.all(["b", "c", "d", "d"].map(letter => countVisit(letter.repeat(32))));
+  assert.ok(visits.every(result => result.response.status === 200));
+  assert.equal((await countVisit(visitor)).body.total, first.body.total + 3);
+  const visitsFile = path.join(dir, "daily-visits.json");
+  const state = JSON.parse(await readFile(visitsFile, "utf8"));
+  assert.equal(state.baseline, first.body.total - 1);
+  assert.equal(state.visitors.length, 4);
+  await writeFile(visitsFile, JSON.stringify({...state, day: "2000-01-01"}));
+  const next = await countVisit(visitor);
+  assert.equal(next.body.day, first.body.day);
+  assert.deepEqual(JSON.parse(await readFile(visitsFile, "utf8")).visitors, [visitor]);
+
   const credentials={username:"test-admin",password:"test-password-not-real"};
   assert.equal((await call("/api/admin/login",{method:"POST",body:credentials,origin:"https://foreign.example"})).response.status,403);
   assert.equal((await call("/api/admin/login",{method:"POST",body:{...credentials,password:"wrong"}})).response.status,401);
@@ -182,9 +205,9 @@ test("Omitted HOST still accepts private-network connections", { timeout: 30000 
   assert.equal((await response.json()).status, "ready");
 });
 
-test("Featured projects contain six verified GitHub repositories without private contacts", async () => {
+test("Featured projects contain nine verified GitHub repositories without private contacts", async () => {
   const profile=JSON.parse(await readFile(path.join(process.cwd(),"data/profile.json"),"utf8"));
-  assert.equal(profile.projects.length,6);
+  assert.equal(profile.projects.length,9);
   const names=new Set();
   for(const project of profile.projects){
     assert.ok(project.id && project.name && project.goal && project.repoUrl);

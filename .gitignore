@@ -8,3 +8,5 @@ data/profile.json.tmp
 npm-debug.log*
 .DS_Store
 data/profile.json.*.tmp
+data/daily-visits.json
+data/daily-visits.json.*.tmp

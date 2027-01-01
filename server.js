@@ -20,6 +20,9 @@ if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error("PORT m
 if (host !== "localhost" && !/^(?:[0-9a-f:.]+)$/i.test(host)) throw new Error("HOST must be an IP address or localhost.");
 const dataDir = path.resolve(process.env.DATA_DIR || path.join(root, "data"));
 const profilePath = path.join(dataDir, "profile.json");
+const visitsPath = path.join(dataDir, "daily-visits.json");
+const visitDay = new Intl.DateTimeFormat("en-CA", {timeZone: "Asia/Ho_Chi_Minh"});
+let visitQueue = Promise.resolve();
 const FileStore = FileStoreFactory(session);
 // Serialize mutations so a revision check and the atomic file replacement are one operation.
 let mutationQueue = Promise.resolve();
@@ -133,12 +136,12 @@ async function readProfile() {
   try { return JSON.parse(await fs.readFile(profilePath, "utf8")); }
   catch (error) { if (error.code === "ENOENT" && dataDir !== path.join(root, "data")) return JSON.parse(await fs.readFile(path.join(root, "data", "profile.json"), "utf8")); throw error; }
 }
-async function writeProfile(data) {
+async function writeJson(filePath, data) {
   await fs.mkdir(dataDir, { recursive: true });
-  const temp = profilePath + "." + crypto.randomUUID() + ".tmp";
+  const temp = filePath + "." + crypto.randomUUID() + ".tmp";
   try {
     await fs.writeFile(temp, JSON.stringify(data, null, 2) + "\n", { mode: 0o600, flag: "wx" });
-    await fs.rename(temp, profilePath);
+    await fs.rename(temp, filePath);
   } finally { await fs.rm(temp, { force: true }); }
 }
 app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
@@ -155,6 +158,34 @@ app.get("/api/ready", async (_req, res) => {
 app.get("/api/profile", async (_req, res, next) => {
   try { res.set("Cache-Control", "no-store"); res.json(await readProfile()); } catch (e) { next(e); }
 });
+app.post("/api/visits/today", originGuard, jsonOnly, async (req, res) => {
+  const visitor = req.body?.visitor;
+  if (typeof visitor !== "string" || !/^[0-9a-f]{32}$/.test(visitor)) {
+    return res.status(400).json({error: "Mã lượt truy cập không hợp lệ."});
+  }
+
+  // Serialize the read and atomic write so simultaneous visits cannot lose updates.
+  const task = visitQueue.then(async () => {
+    const day = visitDay.format(new Date());
+    let state;
+    try {
+      state = JSON.parse(await fs.readFile(visitsPath, "utf8"));
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+    if (state?.day !== day) {
+      state = {day, baseline: crypto.randomInt(20, 101), visitors: []};
+    }
+    if (!state.visitors.includes(visitor)) {
+      state.visitors.push(visitor);
+      await writeJson(visitsPath, state);
+    }
+    return {day, total: state.baseline + state.visitors.length};
+  });
+  visitQueue = task.catch(() => {});
+  res.json(await task);
+});
+
 app.get("/api/admin/session", (req, res) => res.json({ authenticated: Boolean(req.session?.authenticated), csrfToken: req.session?.authenticated ? req.session.csrfToken : null }));
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: "draft-8", legacyHeaders: false, message: { error: "Thử đăng nhập quá nhiều lần. Hãy chờ 15 phút." } });
 app.post("/api/admin/login", limiter, originGuard, jsonOnly, (req, res, next) => {
@@ -199,7 +230,7 @@ app.put("/api/admin/profile", originGuard, jsonOnly, authenticated, csrf, async 
     if (ifMatch && ifMatch !== revisionOf(current)) {
       return res.status(409).json({ error: "Hồ sơ đã được thay đổi ở phiên khác. Hãy tải lại dữ liệu trước khi lưu để tránh ghi đè." });
     }
-    await writeProfile(result);
+    await writeJson(profilePath, result);
     res.set("ETag", revisionOf(result));
     return res.json({ saved: true, profile: result });
   });

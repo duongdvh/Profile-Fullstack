@@ -6,3 +6,4 @@ node_modules
 data/sessions
 data/*.tmp
 *.log
+data/daily-visits.json

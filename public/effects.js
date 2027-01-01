@@ -56,10 +56,10 @@ if("IntersectionObserver" in window) {
   nav.forEach(a=>{const id=a.getAttribute("href").slice(1);const section=document.getElementById(id);if(section)spy.observe(section);});
 }
 const categories={
-  web:["skillloop","gon","profile-fullstack"],
+  web:["skillloop","gon","profile-fullstack","loto-tet","neon-drift"],
   ai:["skillloop","creator-auto-studio"],
-  windows:["creator-auto-studio","pc-master"],
-  tools:["gon","gon-kit","pc-master"]
+  windows:["creator-auto-studio","pc-master","hd-smooth-prm"],
+  tools:["gon","gon-kit","pc-master","hd-smooth-prm"]
 };
 let filter="all";
 function filterProjects(){

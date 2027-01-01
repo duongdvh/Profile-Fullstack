@@ -20,9 +20,9 @@ try {
     await page.locator("#theme-toggle").click();
     assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
     await page.locator('[data-project-filter="windows"]').click();
-    assert.equal(await page.locator("#project-rows tr:visible").count(),2);
+    assert.equal(await page.locator("#project-rows tr:visible").count(),3);
     await page.locator('[data-project-filter="all"]').click();
-    assert.equal(await page.locator("#project-rows tr:visible").count(),6);
+    assert.equal(await page.locator("#project-rows tr:visible").count(),9);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,"Profile overflow at "+width);
     if(width===375){await page.getByRole("button",{name:"Menu"}).click();assert.equal(await page.locator("#site-nav").isVisible(),true);await page.keyboard.press("Escape");assert.equal(await page.locator("#site-nav").isVisible(),false);}
     await page.goto(base+"/admin.html");await page.locator('[name="username"]').fill("ci-admin");await page.locator('[name="password"]').fill(process.env.ADMIN_PASSWORD);
@@ -72,7 +72,9 @@ try {
       await page.route("https://script.googleusercontent.com/**",route=>route.abort());
       await page.goto(lanBase,{waitUntil:"domcontentloaded",timeout:20000});
       await page.locator("#project-rows tr").first().waitFor({timeout:6000});
-      assert.equal(await page.locator("#project-rows tr").count(),6,"All featured projects at "+width);
+      assert.equal(await page.locator("#project-rows tr").count(),9,"All featured projects at "+width);
+      await page.waitForFunction(() => /^\d/.test(document.querySelector("#visits-today")?.textContent ?? ""));
+      assert.equal(await page.locator("footer #visits-today").isVisible(), true);
       assert.equal(await page.locator("#theme-toggle").count(),1);
       assert.equal(await page.locator("[data-project-filter]").count(),5);
       assert.equal(await page.locator("#back-to-top").count(),1);
