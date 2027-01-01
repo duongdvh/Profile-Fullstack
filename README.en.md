@@ -1,106 +1,104 @@
-<p align="right"><a href="./README.md"><img alt="Tiếng Việt" src="https://img.shields.io/badge/VN-Ti%E1%BA%BFng%20Vi%E1%BB%87t-138c78?style=for-the-badge"></a> <a href="./README.en.md"><img alt="English" src="https://img.shields.io/badge/EN-English-355d91?style=for-the-badge"></a></p>
+<div align="right">
+  <a href="README.md"><img src="https://img.shields.io/badge/Tiếng_Việt-red" alt="Tiếng Việt"></a>
+  <a href="README.en.md"><img src="https://img.shields.io/badge/English-blue" alt="English"></a>
+</div>
 
-# Profile Fullstack
-<p align="center"><strong>Express portfolio with protected editor, API, and LAN access.</strong></p>
-<p align="center">[GitHub](https://github.com/duongdvh/Profile-Fullstack)</p>
-<p align="center"><img src="docs/images/overview.svg" alt="Profile Fullstack" width="880"></p>
-<p align="center"><sub>Concept illustration, not a screenshot.</sub></p>
+# Profile Fullstack · HACKATO
 
-| Highlight | Details |
-|---|---|
-| 01 | Express API |
-| 02 | Session & CSRF admin |
-| 03 | Responsive UI |
-
----
+Express portfolio with API, protected editor and LAN access.
 
 
-Express portfolio with protected editor, API, and LAN access.
+## Demo
+
+<p align="center"><img src="docs/images/overview.svg" width="880" alt="Profile Fullstack · HACKATO"></p>
+
+Concept illustration, not a screenshot.
+
+Public demo URL: **[CẦN BỔ SUNG]**. Run locally using the instructions below.
+
+## Table of contents
+
+- [Introduction](#introduction)
+- [Features](#features)
+- [Technology](#technology)
+- [System requirements and installation](#system-requirements-and-installation)
+- [Usage](#usage)
+- [Configuration](#configuration)
+- [Directory structure](#directory-structure)
+- [Testing](#testing)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [FAQ](#faq)
+- [License and contact](#license-and-contact)
+
+## Introduction
+
+Backend portfolio for users who want to edit content through an interface instead of editing static code.
 
 ## Features
-- Express API
-- Session & CSRF admin
-- Responsive UI
 
-## Getting started
+- Public data API and session/CSRF-protected admin.
+- Bio, projects, plans, contacts and responsive UI.
+- LAN access and Node.js/Docker deployment.
+
+## Technology
+
+Node.js 20+, Express 5, Helmet, session-file-store, HTML/CSS/JS.
+
+## System requirements and installation
+
+Node.js 20+, npm, Git. Windows/Linux/macOS:
+
 ```bash
-npm install
-npm start
-```
-
-Read the [detailed guide](README.md) for configuration and privacy limitations.
-
-
----
-
-## Detailed English documentation
-
-## English
-
-A fullstack profile platform for **Hai Duong · HACKATO**. The original static Profile repository remains independent. This repository adds an Express API and a private editor.
-
-> **Important:** `data/profile.json` is returned by the public `GET /api/profile` endpoint. Put only information you are comfortable publishing there. Passwords, tokens, API keys, and login credentials belong in the local `.env` file or the hosting provider's private Environment Variables/Secrets settings.
-
-### Requirements and first local run
-
-You need Node.js 20+, npm, Git (or download the repository ZIP), and a text editor. On Windows PowerShell:
-
-```powershell
 git clone https://github.com/duongdvh/Profile-Fullstack.git
 cd Profile-Fullstack
-node --version
-npm --version
 npm install
-Copy-Item .env.example .env
-notepad .env
 ```
 
-If Node is not found, install Node.js LTS 20 or newer from the official Node.js website, restart PowerShell, and retry.
+Copy `.env.example` to `.env`, set your own password/secret as below, then `npm start`. Open http://localhost:3000/.
 
-Generate a random session secret:
+## Usage
 
-```powershell
-node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
+Open the site, use `/admin.html` to edit the profile after sign-in. Alternatively edit `data/profile.json`. On LAN, use server IP/port 3000; permit only trusted-network firewall access.
+
+## Configuration
+
+`.env`: `HOST`, `PORT`, `NODE_ENV`, `PUBLIC_ORIGIN` (exact HTTPS origin in production), `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `SESSION_SECRET`, optional `DATA_DIR`. Generate secret: `node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"`. Never use example values or commit `.env`. Dockerfile and `render.yaml` exist; use persistent data/session storage and HTTPS reverse proxy publicly.
+
+## Directory structure
+
+- `server.js`
+- `public/`
+- `data/profile.json`
+- `.env.example`
+- `Dockerfile`
+- `render.yaml`
+- `deploy/`
+- `SECURITY.md`
+- `test/`
+
+## Testing
+
+```sh
+npm test
 ```
 
-Use the output for `SESSION_SECRET`. Set a long unique password for `ADMIN_PASSWORD`, then save `.env`:
+## Roadmap
 
-```env
-PORT=3000
-NODE_ENV=development
-PUBLIC_ORIGIN=http://localhost:3000
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD=replace-with-a-long-unique-password
-SESSION_SECRET=paste-the-random-value-here
-```
+[CẦN BỔ SUNG] — official roadmap not confirmed.
 
-Start with `npm run dev`. Visit `http://localhost:3000` and `http://localhost:3000/admin.html`. Stop the server with Ctrl+C. The production command is `npm start`.
+## Contributing
 
-### File and privacy guide
+Dedicated `CONTRIBUTING.md`: [CẦN BỔ SUNG]. Open an issue or PR, keep the scope focused, verify changes and do not commit tokens or private data.
 
-| File/location | Contents | Commit to GitHub? |
-| --- | --- | --- |
-| `data/profile.json` | Public identity, bio, projects, plans, contact links | Yes, only after checking every value is public |
-| `.env.example` | Variable names and unusable example values | Yes |
-| `.env` | Local passwords, session secret, machine settings | Never |
-| Host Environment Variables/Secrets | Production credentials and configuration | Store only in the host's private settings |
-| `data/sessions/` | Admin session records | No; ignored by Git |
-| `node_modules/` | Installed packages | No; generated by npm |
-| `public/` | Browser-delivered HTML, CSS and JavaScript | Yes; assume visitors can inspect it |
-| `server.js` | API and server behavior | Yes; never hardcode secrets |
+## FAQ
 
-Everything in `data/profile.json` is public because the API returns the file. Frontend code cannot keep secrets. Admin authentication protects editing operations, not the public profile data. Contact URLs are also public: a Zalo URL containing a phone number may reveal it to a visitor inspecting the link/API, even when the page only displays a friendly label. Use a non-phone share link if one is available and you need the number hidden.
+**Can it run on GitHub Pages?** No, Express required. **Secret exposed?** Rotate password/secret, review sessions and Git history; see SECURITY.md.
 
-### Edit profile and deploy
+## License and contact
 
-Use `/admin.html` to edit the identity, HTTPS portrait URLs, projects in progress, collaboration plans, and contacts, then choose **Save changes**. Data is validated and written to `data/profile.json`. Projects in progress are separate from early ideas and collaboration plans.
+See the terms and scope in the [existing LICENSE](LICENSE). This documentation does not modify licensing or asset rights.
 
-GitHub Pages cannot run Express. Deploy this repository to a Node.js host with Node 20+, HTTPS, and a persistent disk. Set `NODE_ENV=production`, the exact HTTPS `PUBLIC_ORIGIN` without a trailing slash, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and a stable random `SESSION_SECRET` (at least 32 characters). Set the host-provided `PORT` if required. Set `DATA_DIR` to a writable persistent disk outside the application directory. The seed profile is used until the first save; migrate existing profile data before switching directories. Production requires an HTTPS origin, a unique admin password of at least 12 characters and a session secret of at least 32 characters. Run `npm test` to verify API authentication, validation, persistence and logout. CI exercises the browser at mobile, tablet and desktop widths. File-backed profile and sessions are designed for a single instance; use a shared database/session store before scaling horizontally.
+Repository owner / contact: [@duongdvh](https://github.com/duongdvh). Report issues via [Issues](https://github.com/duongdvh/Profile-Fullstack/issues).
 
-### If a secret is exposed
-
-Immediately revoke or rotate the exposed password, token, or API key at its issuer. Removing it from a file does not remove it from Git history. If `.env` was committed, rotate its values first, remove it from Git, and treat the old values as compromised. Never paste replacement secrets into issues, chat, documentation, or screenshots. Rotating `SESSION_SECRET` signs out existing sessions.
-
-### API and license
-
-Public endpoints: `GET /api/health` and `GET /api/profile`. Admin updates require a session and CSRF token; login attempts are rate limited. The software is available under the [MIT License](./LICENSE). Keep the copyright and license notice in copies or substantial portions.
+**Detailed documentation before standardization:** [README.en.md](https://github.com/duongdvh/Profile-Fullstack/blob/c12dd48e4300270d3b725f3411d8ae860083192d/README.en.md). Retained for advanced instructions and prior conventions; recheck against current source.
